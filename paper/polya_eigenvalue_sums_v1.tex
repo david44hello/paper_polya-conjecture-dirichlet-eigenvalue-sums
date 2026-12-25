@@ -1,0 +1,809 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\hypersetup{
+  pdftitle={P\'olya's (1954) Conjecture Holds for Sums of Dirichlet Eigenvalues on Every Finite-Volume Open Set},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\dd}{\,d}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\Per}{Per}
+
+\title[P\'olya's Conjecture for Sums of Dirichlet Eigenvalues]{P\'olya's (1954) Conjecture Holds for Sums of Dirichlet Eigenvalues on Every Finite-Volume Open Set}
+\author{Dave Goel}
+\subjclass[2020]{Primary 35P15; Secondary 35P20, 47A75, 81Q10}
+\keywords{P\'olya's conjecture, Dirichlet eigenvalues, Neumann eigenvalues, Berezin--Li--Yau inequality, Kr\"oger inequality, Weyl asymptotics, magnetic Laplacian}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25628498}{December 25, 2026, 11:55 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/ZKVKP.CFLVJ}{mathpreprints.org/ZKVKP.CFLVJ}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+In 1954 P\'olya conjectured that the $k$-th Dirichlet eigenvalue $\lambda_k$ of the Laplacian in an open set $O\subset\R^d$ is not smaller than the number $P_k$ that the leading term of Weyl's law gives for it. \emph{We prove this for the sums: $\lambda_1+\dots+\lambda_n\ge P_1+\dots+P_n$ for every $n$, every $d\ge2$ and every open set $O$ of finite volume.} This is stronger than the inequality of Li and Yau. For the sums of the first $n$ Neumann eigenvalues (the numbers of the min-max principle, if the spectrum is not discrete) we prove the opposite inequality for all $n\ge5d$ if $d\ge3$, and for all $n\ge50$ if $d=2$. The proof gives more than the sums: for every such set infinitely many Dirichlet eigenvalues satisfy the bound in P\'olya's conjecture, and also infinitely many Neumann eigenvalues, if the Neumann spectrum is discrete. The reason is a second term. We improve the inequality of Berezin, Li and Yau, and the one of Kr\"oger for the Neumann problem, by a term of the order of the second term in Weyl's law, for all Riesz means of the order $\sigma\ge1$ and without any condition on the boundary. Such a term was known for convex sets, and for Dirichlet conditions and $\sigma\ge\frac32$. For general sets the range $1\le\sigma<\frac32$ was an open question. As the energy goes to infinity, the new term contains the perimeter of $O$, with one quarter (Dirichlet) and the part $2/\pi^2$ (Neumann) of Weyl's constant, in every dimension. The proofs are short: the plane waves inside and outside of the Fermi ball are not orthogonal in $L^2(O)$, and this costs energy. The same argument gives a term of the right order in the inequality of Erd\H os, Loss and Vougalter for a constant magnetic field in the plane, and a proof of one page for a theorem of Freericks, Lieb and Ueltschi on sums of eigenvalues on the lattice, with a much better constant.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/ZKVKP.CFLVJ}{mathpreprints.org/ZKVKP.CFLVJ} and \href{https://github.com/david44hello/paper_polya-conjecture-dirichlet-eigenvalue-sums/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-25, 11:55 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25628498}{doi:10.5281/zenodo.25628498} (latest \href{https://doi.org/10.5281/zenodo.25628497}{25628497}) \textperiodcentered{} \href{https://github.com/david44hello/paper_polya-conjecture-dirichlet-eigenvalue-sums/tree/v1}{GitHub v1}
+\end{itemize}}
+\footnotetext[2]{Lean formalization forthcoming.}
+\setcounter{footnote}{2}
+
+\section{Introduction}\label{ac:sec:intro}
+\subsection{The question}
+Let $d\ge2$, and let $O\subset\R^d$ be an open set of finite volume $\abs O>0$. The spectrum of the Dirichlet Laplacian in $O$ is discrete. Let $0<\lambda_1\le\lambda_2\le\dots$ be its eigenvalues. For $\sigma\ge0$ let
+\[
+ L_{\sigma,d}=\frac{\Gamma(\sigma+1)}{(4\pi)^{d/2}\,\Gamma(\sigma+1+\frac d2)}\,,\qquad P_k=4\pi^2\Big(\frac k{\omega_d\abs O}\Big)^{2/d},
+\]
+where $\omega_d$ is the volume of the unit ball. P\'olya \cite{Polya54,Polya61} conjectured $\lambda_k\ge P_k$ for all $k$, and for the Neumann eigenvalues $0=\mu_1\le\mu_2\le\dots$ the inequality $\mu_{k+1}\le P_k$. He proved the first one for sets that tile the plane, and the proof works in every dimension. For bounded simply connected sets in the plane both were proved in recent preprints of Tang and Wang \cite{TW1,TW2}, the second one if the boundary is Lipschitz. For general sets, and for $d\ge3$, the conjecture is open. Berezin \cite{Berezin} and Li and Yau \cite{LY} proved for all $O$ and all $\sigma\ge1$
+\begin{equation}\label{ac:eq:BLY}
+ \sum_k(\Lambda-\lambda_k)_+^\sigma\le L_{\sigma,d}\abs O\Lambda^{\sigma+d/2}\quad(\Lambda>0),\qquad\sum_{k=1}^n\lambda_k\ge\int_0^nP_s\dd s=\frac d{d+2}\,nP_n .
+\end{equation}
+Kr\"oger \cite{Kroger} proved the opposite inequalities for the Neumann eigenvalues, see also \cite{Laptev}. The constants are the ones of Weyl's law, so they are optimal. If the boundary is not too irregular, the law of Weyl has a second term \cite{Ivrii,FL20,FL25}. For $\sigma\ge1$ and bounded sets with a Lipschitz boundary we have as $\Lambda\to\infty$
+\begin{equation}\label{ac:eq:twoterm}
+ \sum_k(\Lambda-\lambda_k)_+^\sigma=L_{\sigma,d}\abs O\Lambda^{\sigma+d/2}-\tfrac14L_{\sigma,d-1}\abs{\partial O}\Lambda^{\sigma+(d-1)/2}+o(\Lambda^{\sigma+(d-1)/2}),
+\end{equation}
+and for Neumann conditions the same with $+\frac14$. \emph{Can one improve the inequalities \eqref{ac:eq:BLY} by a term of this order, for every open set?} For bounded convex sets the answer is yes, by Frank and Larson \cite{FL24}. For general sets it is yes for $\sigma\ge\frac32$ and Dirichlet conditions, by Weidl \cite{Weidl} and by Geisinger and Weidl \cite{GW}. In \cite{GLW} Geisinger, Laptev and Weidl write: ``The question whether such improved estimates can be generalised to $1\le\sigma<3/2$ remains open.'' The case $\sigma=1$ is the one that contains the sums of the eigenvalues. In a list of problems from two workshops, in 2006 and 2009, Weidl asks for a correction term in this case, and for the Neumann problem: ``Can one strengthen the Kr\"oger result by including a correction term?'' \cite[Problems (2) and (3)]{AIM}. A first answer to this question, for bounded sets with a discrete spectrum and with a term of a smaller order, is in \cite{GJL}. For $\sigma=1$ and general sets the improvements that were known until now are of a smaller order: exponentially small, relative to the main term, for all open sets of finite volume \cite{FLP}, and of the relative order $\Lambda^{-1}$ for bounded sets \cite{Melas,GJL,WangXie}.
+
+\subsection{Results}
+We begin with the Dirichlet problem. Let $R_O$ be the radius of the ball with the volume of $O$, so $\omega_dR_O^d=\abs O$.
+\begin{theorem}[Dirichlet]\label{ac:thm:dirichlet}
+Let $d\ge2$, let $O\subset\R^d$ be open with $0<\abs O<\infty$, let $\sigma\ge1$ and $\Lambda>0$, and let $\Delta$ be the Laplacian in the whole space $\R^d$. Then
+\begin{equation}\label{ac:eq:thmD}
+\begin{aligned}
+ \sum_k(\Lambda-\lambda_k)_+^\sigma&\le L_{\sigma,d}\,\Lambda^{\sigma+d/2}\,\Big\langle\one_O,\Big(1-\frac{d+2}{12\,\Lambda}\Delta\Big)^{-1}\one_O\Big\rangle\\
+ &\le L_{\sigma,d}\abs O\Lambda^{\sigma+d/2}\,\Big(1-\frac d{\sqrt{(d+1)^2+\frac{48}{d+2}\,\Lambda R_O^2}}\Big) .
+\end{aligned}
+\end{equation}
+\end{theorem}
+Since $(1-m^{-2}\Delta)^{-1}$ has a positive kernel $G$ with integral one, the scalar product is
+\[
+ \abs O-\int_O\int_{\R^d\setminus O}G(x-y)\dd y\dd x .
+\]
+The double integral is a \emph{perimeter on the scale of the wave length} $\Lambda^{-1/2}$. It explains why one cannot have the true surface area in an inequality with a fixed constant for all sets: many small wrinkles increase the area, but on this scale one does not see them, and the eigenvalues hardly change \cite{GLW}. The second line of \eqref{ac:eq:thmD} contains only the volume. For $d=2$ and $\sigma=1$ it reads
+\[
+ \sum_k(\Lambda-\lambda_k)_+\ \le\ \frac{\abs O\Lambda^2}{8\pi}\,\Big(1-\frac2{\sqrt{9+\frac{12}\pi\Lambda\abs O}}\Big).
+\]
+
+For the Neumann problem let $H$ be the self-adjoint operator of the closed form $\norm{\nabla f}^2$ on $H^1(O)$. No regularity of $O$ is needed, and the spectrum need not be discrete.
+\begin{theorem}[Neumann]\label{ac:thm:neumann}
+For all $d\ge2$ and $\sigma\ge1$ there is a constant $c=c(d,\sigma)>0$ such that for all open sets $O$ with $0<\abs O<\infty$ and all $\Lambda>0$
+\begin{equation}\label{ac:eq:thmN}
+ \Tr(\Lambda-H)_+^\sigma\ \ge\ L_{\sigma,d}\abs O\Lambda^{\sigma+d/2}+c\,\min\Big(\abs O\Lambda^{\sigma+d/2},\ \abs O^{(d-1)/d}\Lambda^{\sigma+(d-1)/2}\Big) .
+\end{equation}
+\end{theorem}
+For a fixed set and $\Lambda\to\infty$ we find the perimeter $\Per(O)\in[0,\infty]$, in the sense of De Giorgi \cite{AFP}. For a bounded set with a Lipschitz boundary it is the surface area.
+\begin{theorem}[Perimeter]\label{ac:thm:perimeter}
+Let $d\ge2$, let $O\subset\R^d$ be open with $0<\abs O<\infty$, and let $\sigma\ge1$. Then
+\begin{align}
+ \liminf_{\Lambda\to\infty}\Lambda^{-\sigma-(d-1)/2}\Big(L_{\sigma,d}\abs O\Lambda^{\sigma+d/2}-\sum_k(\Lambda-\lambda_k)_+^\sigma\Big)&\ \ge\ \frac14\cdot\frac14\,L_{\sigma,d-1}\Per(O),\label{ac:eq:perD}\\
+ \liminf_{\Lambda\to\infty}\Lambda^{-\sigma-(d-1)/2}\Big(\Tr(\Lambda-H)_+^\sigma-L_{\sigma,d}\abs O\Lambda^{\sigma+d/2}\Big)&\ \ge\ \frac2{\pi^2}\cdot\frac14\,L_{\sigma,d-1}\Per(O) .\label{ac:eq:perN}
+\end{align}
+\end{theorem}
+For bounded sets with a Lipschitz boundary this is, by \eqref{ac:eq:twoterm}, one quarter of the true term, and the part $2/\pi^2=0.2026\dots$ for the Neumann problem. If the perimeter is infinite, then the difference to the leading term is of a larger order than the second term in \eqref{ac:eq:twoterm}.
+
+\emph{Sums of eigenvalues.} If P\'olya's conjecture is true, then $\sum_{k\le n}\lambda_k\ge\sum_{k\le n}P_k$. Since $P_k>\int_{k-1}^kP_s\dd s$, this is more than \eqref{ac:eq:BLY}. For $d=2$ the two bounds are $2\pi n(n+1)/\abs O$ and $2\pi n^2/\abs O$. For large $n$ the difference is $\frac12P_n(1+o(1))$. This is of a smaller order than the additional term in Theorem~\ref{ac:thm:dirichlet}.
+\begin{theorem}[P\'olya's bound for the sums, Dirichlet]\label{ac:thm:mean}
+For every open set $O\subset\R^d$ with $0<\abs O<\infty$, $d\ge2$, and for every $n\ge1$
+\[
+ \lambda_1+\lambda_2+\dots+\lambda_n\ \ge\ P_1+P_2+\dots+P_n .
+\]
+\end{theorem}
+\begin{theorem}[P\'olya's bound for the sums, Neumann]\label{ac:thm:meanN}
+Let $d\ge2$, $n_2=50$, and $n_d=5d$ for $d\ge3$. There is a number $c_d>0$ such that for every open set $O\subset\R^d$ with $0<\abs O<\infty$ the first $n$ numbers $\mu_k$ of the min-max principle for $H$ satisfy
+\begin{align}
+ \mu_1+\dots+\mu_n&\ \le\ \frac d{d+2}\,nP_n-c_d\,\abs O^{-2/d}\,n^{1+1/d}&&\text{for all }n\ge1,\label{ac:eq:meanN1}\\
+ \mu_1+\dots+\mu_n&\ \le\ P_0+P_1+\dots+P_{n-1}&&\text{for all }n\ge n_d .\label{ac:eq:meanN2}
+\end{align}
+\end{theorem}
+\begin{corollary}\label{ac:cor:infinite}
+Let $O$ be as in Theorem~\ref{ac:thm:mean}. There is a number $c>0$ depending only on $d$ such that $\lambda_k\ge P_k+c\abs O^{-2/d}k^{1/d}$ for infinitely many $k$, and for the numbers $\mu_k$ of Theorem~\ref{ac:thm:meanN} $\mu_{k+1}\le P_k-c\abs O^{-2/d}k^{1/d}$ for infinitely many $k$. \emph{So for every open set of finite volume infinitely many Dirichlet eigenvalues satisfy the bound in P\'olya's conjecture, and infinitely many Neumann eigenvalues, if the Neumann spectrum is discrete.} (If it is not discrete, then the numbers $\mu_k$ need not be eigenvalues. There are connected bounded sets for which all of them are zero \cite{HSS}, although zero is a simple eigenvalue.)
+\end{corollary}
+Theorem~\ref{ac:thm:mean} is the same as a statement on convex functions.
+\begin{corollary}\label{ac:cor:convex}
+Let $O$ be as in Theorem~\ref{ac:thm:mean}. For every convex function $f:(0,\infty)\to[0,\infty)$ that does not increase, $\sum_{k\ge1}f(\lambda_k)\le\sum_{k\ge1}f(P_k)$. For example,
+\begin{equation}\label{ac:eq:riesz}
+ \sum_k(\Lambda-\lambda_k)_+^\sigma\ \le\ \sum_k(\Lambda-P_k)_+^\sigma\ \le\ L_{\sigma,d}\abs O\Lambda^{\sigma+d/2}\qquad(\sigma\ge1,\ \Lambda>0),
+\end{equation}
+and $\sum_k\lambda_k^{-s}\le(4\pi^2)^{-s}(\omega_d\abs O)^{2s/d}\,\zeta(\frac{2s}d)$ for $s>\frac d2$, where $\zeta$ is Riemann's function.
+\end{corollary}
+\emph{A constant magnetic field.} For the Dirichlet problem in the plane with a constant magnetic field $B$ the analogue of \eqref{ac:eq:BLY}, with the Landau levels, is due to Erd\H os, Loss and Vougalter \cite{ELV}. Theorem~\ref{ac:thm:magnetic} improves it for every open set of finite area by a relative term of the order $(\Lambda\abs O)^{-1/2}$, with a constant that does not depend on $B$.
+
+\emph{The lattice.} For a finite set $\Omega\subset\Z^d$ let $e_1\le e_2\le\dots$ be the eigenvalues of the discrete Laplacian in $\Omega$ with Dirichlet conditions, normalized such that the spectrum on $\Z^d$ is $[0,4d]$. Let $e(\rho)$ be the energy per site of free fermions with the density $\rho$ on $\Z^d$, and let $\partial_{\rm e}\Omega$ be the set of the bonds that leave $\Omega$, see Section~\ref{ac:sec:lattice}.
+\begin{theorem}[Freericks, Lieb and Ueltschi \cite{FLU}]\label{ac:thm:lattice}
+Let $d\ge1$. For every $0<\rho<1$ there is a number $\alpha(\rho)>0$ such that for all finite sets $\Omega\subset\Z^d$ and all $1\le N<\abs\Omega$ with $N=\rho\abs\Omega$
+\begin{equation}\label{ac:eq:FLU}
+ e_1+\dots+e_N\ \ge\ \abs\Omega\,e(\rho)+\alpha(\rho)\,\abs{\partial_{\rm e}\Omega} .
+\end{equation}
+\end{theorem}
+This bound, with the boundary term, is what gives the segregation in the Falicov--Kimball model. Freericks, Lieb and Ueltschi write that the bound with the boundary ``is a completely different story'' from the one without it, and: ``Its proof, at least the one given here, is complicated.'' A constant in the part of the proof for higher densities ``seems ridiculously small''. (They count sites in place of bonds. This changes $\alpha(\rho)$ at most by a factor $2d$.) Goldbaum \cite{Goldbaum} found the explicit constant $10^{-13}$ for $d=2$ and $\rho=\frac12$, and Ueltschi \cite{Ueltschi} improved the constant for low densities. The proof below has about one page. It gives $\alpha(\rho)$ as an infimum over momenta, see \eqref{ac:eq:alpha}. For $d=2$ and $\rho=\frac12$ its numerical value is $0.0296$, and for $\rho\to0$ it is at least one half of the best possible constant (Remark~\ref{ac:rem:alpha}). They also remark that such a bound does not hold in the continuum, because there are sets of finite volume with a boundary of infinite area and with finite eigenvalues. Theorems~\ref{ac:thm:dirichlet} and \ref{ac:thm:perimeter} say what is true in the continuum.
+
+\subsection{The idea}
+Let $\gamma$ be the projection onto the first $n$ Dirichlet eigenfunctions, and let $u_p$ be the plane wave $(2\pi)^{-d/2}e^{ip\cdot x}$, restricted to $O$. The proof of Li and Yau uses $0\le\ip{u_p}{\gamma u_p}\le(2\pi)^{-d}\abs O$. For equality one would need $\gamma u_p=u_p$ for all $p$ in the ball $\abs p^2<\Lambda$, and $\gamma u_q=0$ for all $q$ outside. But then $u_p$ and $u_q$ would be orthogonal, and they are not, because $O$ has a boundary: $\ip{u_p}{u_q}$ is, up to a factor, the Fourier transform of $\one_O$ at $p-q$. We write $\ip{u_p}{u_q}=\ip{u_p}{(1-\gamma)u_q}+\ip{u_p}{\gamma u_q}$. The two parts are bounded by the two deviations from the case of equality, and the inequality of Cauchy gives the bound for the energy (Proposition~\ref{ac:prop:pair}). (Frank, Lewin, Lieb and Seiringer \cite{FLLS} use the inequality $\gamma\ge\gamma^2$ in a related way for the energy cost of a hole in the Fermi sea, in the whole space.) It contains a function $W$, for which we find a closed form and a differential equation (Section~\ref{ac:sec:W}). For the Neumann problem Kr\"oger's inequality comes from the trial operator $A=\int_{\abs p^2<\Lambda}\ket{u_p}\langle u_p\rvert\dd p$. This is not a projection, and the trial operator $1-(1-A)^2$ is better (Proposition~\ref{ac:prop:neumann}). With a slightly smaller ball in the definition of $A$ it gives also the explicit numbers in Theorem~\ref{ac:thm:meanN}.
+
+The first inequality was found in the study of a problem of many-body physics, the energy of holes in a doped antiferromagnet: a more general version, for fermions whose spin direction depends on the place, is in \cite{PairSpin}, with a longer proof, and for $d=2$, $\sigma=1$ and bounded sets a second term with a numerical constant is in \cite{SingleHoles}.
+
+\subsection{Related work}
+\emph{Dirichlet.} Improvements of \eqref{ac:eq:BLY} for $\sigma=1$ begin with Melas \cite{Melas}, who added a term of the order $\Lambda^{d/2}$ (of the order $n$ for the sums) with the moment of inertia of $O$. For $d=2$ Kova\v r\'ik, Vugalter and Weidl \cite{KVW} came close to the order of Weyl's second term under conditions on the boundary. For $\sigma\ge\frac32$ the right order was reached in \cite{Weidl,GW,GLW}, and with the surface area for convex sets in \cite{Larson}. These proofs use operator-valued Lieb--Thirring inequalities and need $\sigma\ge\frac32$. For bounded convex sets Frank and Larson \cite{FL24} proved a term of the right order with the surface area for all $\sigma\ge1$, and for some $\sigma<1$, for both boundary conditions. Estimates in the other direction are in \cite{HPS}. Frank, Larson and Pfeiffer \cite{FLP} improved \eqref{ac:eq:BLY} and Kr\"oger's inequality for every open set of finite volume and $\sigma\ge1$ by a factor $1\mp c\exp(-c'\sqrt\Lambda\abs O^{1/d})$, and they have a similar result for a constant magnetic field in the plane, where Kova\v r\'ik and Weidl \cite{KW} had added a term of the order $n$ to the bound $2\pi n^2/\abs O$ for the sums on bounded sets with a Hardy inequality (for $\sigma=1$ and convex sets they have a term of the order $\Lambda^{5/4}$). In the identity \eqref{ac:eq:exact} below, which Frank, Larson and Pfeiffer state in a similar form, they estimate one of the two terms by an uncertainty principle. We use both terms together. Gan, Jiang and Lin \cite{GJL} and Wang and Xie \cite{WangXie} have explicit terms of the order $\Lambda^{d/2}$ (in \cite{WangXie} stated for the sums, of the order $n$) for bounded sets. In \cite{WangXie} the overlaps $\ip{u_p}{u_q}$ of plane waves are used too, with both momenta in the ball. Corollary~\ref{ac:cor:infinite}, without the additional term, was known from \cite{GJL} for bounded open sets, for the numbers $\lambda_k$ if $d\ge3$, and for the numbers $\mu_k$ if $d\ge5$ and the Neumann spectrum is discrete.
+
+\emph{Neumann.} For sets that are not convex, additional terms in Kr\"oger's inequality of a smaller order than in \eqref{ac:eq:thmN} are in \cite{LiTang,GJL,FL24,FLP}. An estimate of the right order was announced in \cite{HS}, but its proof was withdrawn by the authors.
+
+\emph{Sums.} The inequality of Li and Yau is sometimes called an averaged version of P\'olya's conjecture. Theorem~\ref{ac:thm:mean} is stronger. For $d\ge3$, bounded sets and large $n$ it follows also from the additional terms of the order $n$ in \cite{Melas}, if $n\ge n_0(O)$, and in \cite{WangXie}, if $n\ge n_0(d)$, because by \eqref{ac:eq:trapez} only a gain of $\frac12P_n$ is needed. We do not know of an earlier proof for all $n$, or for $d=2$, for general sets. For sets for which P\'olya's conjecture is known, it is trivial. Among them are the sets that tile the space \cite{Polya61}, certain products \cite{Laptev}, balls and planar sectors \cite{FLPS}, annuli \cite{FLPS2}, and, by recent preprints, bounded simply connected sets in the plane \cite{TW1}, see also \cite{WuPeng} for convex ones. For the first eigenvalues, up to a number that grows exponentially with $d$, the conjecture was proved by Freitas \cite{Freitas}.
+
+\subsection{What we do not prove}
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item Theorem~\ref{ac:thm:mean} does not imply $\lambda_k\ge P_k$ for a given $k$. P\'olya's conjecture remains open.
+\item The constants $\frac14$ and $2/\pi^2$ in Theorem~\ref{ac:thm:perimeter} come from the method. For bounded sets with a Lipschitz boundary both can be replaced by $1$, by \eqref{ac:eq:twoterm} and \cite{FL20,FL25}. We expect the same for all sets.
+\item We do not know if \eqref{ac:eq:meanN2} holds for $4\le n<n_d$ (see the end of Section~\ref{ac:sec:explicit} for $n\le3$).
+\end{enumerate}
+
+\section{Two inequalities}\label{ac:sec:pair}
+\subsection{Notation}
+We fix $d\ge2$ and an open set $O\subset\R^d$ with $0<\abs O<\infty$. Functions on $O$ are extended by zero to $\R^d$. For $p\in\R^d$ let
+\[
+ u_p(x)=(2\pi)^{-d/2}e^{ip\cdot x}\one_O(x),\qquad P(p,q)=\ip{u_p}{u_q}=(2\pi)^{-d}\,\widehat{\one_O}(p-q),
+\]
+where $\widehat{\one_O}(K)=\int_Oe^{-iK\cdot x}\dd x$, and where inner products are linear in the second variable. For $f\in L^2(O)$ the function $p\mapsto\ip{u_p}f$ is the unitary Fourier transform of $f$. The formula of Plancherel says
+\begin{equation}\label{ac:eq:planch}
+ \int_{\R^d}\abs{\ip{u_p}f}^2\dd p=\norm f^2\quad(f\in L^2(O)),\qquad \int_{\R^d}\ip{u_p}{Bu_p}\dd p=\Tr B
+\end{equation}
+for every bounded operator $B\ge0$ on $L^2(O)$, where both sides of the second equation may be infinite. Let $\Lambda>0$. We write $\int_{\rm in}$ for the integral over $p\in\R^d$ with $\abs p^2<\Lambda$ and $\int_{\rm out}$ for the one over $q\in\R^d$ with $\abs q^2>\Lambda$, and we put
+\[
+ a(p)=\Lambda-\abs p^2>0\ \text{ inside},\qquad b(q)=\abs q^2-\Lambda>0\ \text{ outside.}
+\]
+Since $P(p,p)=(2\pi)^{-d}\abs O$, we have
+\begin{equation}\label{ac:eq:weyl}
+ \int_{\rm in}a(p)\,P(p,p)\dd p=L_{1,d}\abs O\Lambda^{1+d/2},\qquad L_{1,d}=(2\pi)^{-d}\,\frac{2\omega_d}{d+2} .
+\end{equation}
+For numbers $\alpha,\beta>0$ and $x,y\in\C$ the inequality of Cauchy gives
+\begin{equation}\label{ac:eq:cauchy}
+ \alpha\abs x^2+\beta\abs y^2\ \ge\ \frac{\alpha\beta}{\alpha+\beta}\,\abs{x+ y}^2 .
+\end{equation}
+
+\subsection{Dirichlet conditions}
+\begin{proposition}\label{ac:prop:pair}
+Let $\gamma$ be an operator of finite rank on $L^2(O)$ with $0\le\gamma\le1$, whose range lies in $H^1_0(O)$. Then
+\begin{equation}\label{ac:eq:pair}
+ \Tr\gamma(-\Delta)-\Lambda\Tr\gamma+L_{1,d}\abs O\Lambda^{1+d/2}\ \ge\ \int_{\rm in}\dd p\int_{\rm out}\dd q\,\abs{P(p,q)}^2\,\frac{a(p)\,b(q)}{a(p)+b(q)} .
+\end{equation}
+Here $\Tr\gamma(-\Delta)$ means $\sum_j\nu_j\norm{\nabla f_j}^2$ for $\gamma=\sum_j\nu_j\ket{f_j}\langle f_j\rvert$ with $\nu_j>0$ and orthonormal $f_j$.
+\end{proposition}
+\begin{proof}
+For $f\in H^1_0(O)$ we have $\norm{\nabla f}^2=\int\abs p^2\abs{\ip{u_p}f}^2\dd p$. So $\Tr\gamma(-\Delta)-\Lambda\Tr\gamma=\int(\abs p^2-\Lambda)\ip{u_p}{\gamma u_p}\dd p$, and with \eqref{ac:eq:weyl} and $P(p,p)=\norm{u_p}^2$ the left side of \eqref{ac:eq:pair} is equal to
+\begin{equation}\label{ac:eq:exact}
+ \int_{\rm in}a(p)\,\ip{u_p}{(1-\gamma)u_p}\dd p+\int_{\rm out}b(q)\,\ip{u_q}{\gamma u_q}\dd q .
+\end{equation}
+Now $0\le\gamma\le1$ implies $\gamma\ge\gamma^2$ and $1-\gamma\ge(1-\gamma)^2$. With \eqref{ac:eq:planch}
+\begin{align*}
+ \ip{u_p}{(1-\gamma)u_p}&\ge\norm{(1-\gamma)u_p}^2\ge\int_{\rm out}\abs{\ip{u_p}{(1-\gamma)u_q}}^2\dd q,\\
+ \ip{u_q}{\gamma u_q}&\ge\norm{\gamma u_q}^2\ge\int_{\rm in}\abs{\ip{u_p}{\gamma u_q}}^2\dd p .
+\end{align*}
+So \eqref{ac:eq:exact} is at least $\int_{\rm in}\int_{\rm out}\big(a\,\abs{\ip{u_p}{(1-\gamma)u_q}}^2+b\,\abs{\ip{u_p}{\gamma u_q}}^2\big)\dd p\dd q$. The two matrix elements have the sum $\ip{u_p}{u_q}=P(p,q)$, and the claim follows from \eqref{ac:eq:cauchy}.
+\end{proof}
+
+The identity \eqref{ac:eq:exact} contains the inequality of Berezin, Li and Yau, because both terms are positive. The proof uses that they cannot both be small: the first one says how much of the plane waves inside of the ball is missing in $\gamma$, the second one how much of the waves outside $\gamma$ contains, and in $O$ the waves inside and outside are not orthogonal.
+
+\subsection{Neumann conditions}
+Let $H$ be the Neumann Laplacian in $O$, that is, the self-adjoint operator of the closed form $\norm{\nabla f}^2$ on $H^1(O)\subset L^2(O)$. No regularity of $O$ is assumed, and the spectrum of $H$ need not be discrete.
+\begin{proposition}\label{ac:prop:neumann}
+For every open set $O$ with $0<\abs O<\infty$ and every $\Lambda>0$
+\begin{equation}\label{ac:eq:neumann}
+ \Tr(\Lambda-H)_+\ \ge\ 2L_{1,d}\abs O\Lambda^{1+d/2}-\int_{\rm in}\dd p\int_{\rm in}\dd q\,(\Lambda-p\cdot q)\,\abs{P(p,q)}^2 .
+\end{equation}
+\end{proposition}
+\begin{proof}
+Let $A=\int_{\rm in}\ket{u_p}\langle u_p\rvert\dd p$. By \eqref{ac:eq:planch} $0\le A\le1$, and $\Tr A=\int_{\rm in}P(p,p)\dd p$ is finite. So also
+\begin{equation}\label{ac:eq:delta}
+ \delta=1-(1-A)^2=2A-A^2
+\end{equation}
+satisfies $0\le\delta\le1$. Since $\abs O<\infty$, the functions $u_p$ lie in $H^1(O)$ with $\int_{\rm in}\norm{u_p}_{H^1(O)}^2\dd p<\infty$. So $A$ maps $L^2(O)$ into $H^1(O)$, and its eigenfunctions for positive eigenvalues lie in $H^1(O)$. In this proof $\Tr HB$ for $B=\sum_j\beta_j\ket{f_j}\langle f_j\rvert$ with $f_j\in H^1(O)$ means $\sum_j\beta_j\norm{\nabla f_j}^2$, as above. Moreover $\delta\le2A$, and $\Tr HA=\int_{\rm in}\norm{\nabla u_p}^2\dd p<\infty$. So $\Tr H\delta$ is finite, and by the variational principle $\Tr(\Lambda-H)_+\ge\Tr(\Lambda-H)\delta$. The matrix elements of $H$ between the functions $u_p$ are known, although they are not in the domain of $H$: as a form on $H^1(O)$
+\begin{equation}\label{ac:eq:formel}
+ \ip{u_q}{(\Lambda-H)u_p}=\Lambda\ip{u_q}{u_p}-\ip{\nabla u_q}{\nabla u_p}=(\Lambda-p\cdot q)\,P(q,p) .
+\end{equation}
+So
+\[
+ \Tr(\Lambda-H)A=\int_{\rm in}(\Lambda-\abs p^2)P(p,p)\dd p=L_{1,d}\abs O\Lambda^{1+d/2}
+\]
+by \eqref{ac:eq:weyl}, and since $A^2=\int_{\rm in}\int_{\rm in}P(p,q)\,\ket{u_p}\langle u_q\rvert\dd p\dd q$, $\Tr(\Lambda-H)A^2$ is the double integral in \eqref{ac:eq:neumann}.
+\end{proof}
+The inequality of Kr\"oger \cite{Kroger} is the estimate $\Tr(\Lambda-H)_+\ge\Tr(\Lambda-H)A$, that is, with the trial operator $A$. \emph{But $A$ is not a projection, because $O$ has a boundary, and $1-(1-A)^2$ is closer to one.} In this way the boundary gives a gain.
+
+\subsection{Both inequalities in one form}
+We take $\sqrt\Lambda$ as the unit of momentum. For $k\in\R^d$ let
+\begin{equation}\label{ac:eq:W}
+ W(k)=\int_{\abs p<1<\abs{p+k}}\frac{(1-\abs p^2)(\abs{p+k}^2-1)}{\abs{p+k}^2-\abs p^2}\dd p,\qquad
+ W_{\rm N}(k)=\frac{\omega_{d-1}}2\int_0^{\abs k}s^2\Big(1-\frac{s^2}4\Big)_+^{(d-1)/2}\dd s .
+\end{equation}
+Let $\lambda_1\le\lambda_2\le\dots$ be the eigenvalues of the Dirichlet Laplacian in $O$.
+\begin{corollary}\label{ac:cor:forms}
+For every open set $O$ with $0<\abs O<\infty$ and every $\Lambda>0$
+\begin{align}
+ \sum_{j}(\Lambda-\lambda_j)_+&\le L_{1,d}\abs O\Lambda^{1+d/2}-(2\pi)^{-2d}\Lambda^{1+d/2}\int_{\R^d}\abs{\widehat{\one_O}(K)}^2\,W(K/\sqrt\Lambda)\dd K,\label{ac:eq:D}\\
+ \Tr(\Lambda-H)_+&\ge L_{1,d}\abs O\Lambda^{1+d/2}+(2\pi)^{-2d}\Lambda^{1+d/2}\int_{\R^d}\abs{\widehat{\one_O}(K)}^2\,W_{\rm N}(K/\sqrt\Lambda)\dd K .\label{ac:eq:N}
+\end{align}
+\end{corollary}
+\begin{proof}
+For \eqref{ac:eq:D} we use Proposition~\ref{ac:prop:pair} with the projection $\gamma$ onto the eigenfunctions with $\lambda_j<\Lambda$ and substitute $q=p+K$. For \eqref{ac:eq:N} we write $\frac{2\omega_d}{d+2}=W_\infty$, so that
+\[
+ L_{1,d}\abs O\Lambda^{1+d/2}=(2\pi)^{-2d}\Lambda^{1+d/2}\int_{\R^d}\abs{\widehat{\one_O}(K)}^2\,W_\infty\dd K
+\]
+by Plancherel. In \eqref{ac:eq:neumann} we put $p=m-\frac K2$, $q=m+\frac K2$. Then $p\cdot q=\abs m^2-\frac14\abs K^2$, and we have to show that $W_\infty-F(k)=W_{\rm N}(k)$ for
+\[
+ F(k)=\int_{\abs{m-k/2}<1,\ \abs{m+k/2}<1}\big(1-\abs m^2+\tfrac14\abs k^2\big)\dd m .
+\]
+For $\abs k\ge2$ we have $F(k)=0$. Let $s=\abs k<2$ and $m=(m_1,y)$ with the first axis in the direction of $k$. With $t=\abs{m_1}+\frac s2$ the domain is $\frac s2<t<1$, $\abs y^2<1-t^2$, and the integrand is $1-t^2-\abs y^2+st$. We integrate over $y\in\R^{d-1}$ and over both signs of $m_1$:
+\[
+ F(k)=\frac{4\omega_{d-1}}{d+1}\int_{s/2}^1(1-t^2)^{(d+1)/2}\dd t+\frac{2s\,\omega_{d-1}}{d+1}\Big(1-\frac{s^2}4\Big)^{(d+1)/2} .
+\]
+In the derivative with respect to $s$ two of the three terms cancel, and $-\frac12\omega_{d-1}s^2(1-\frac{s^2}4)^{(d-1)/2}$ remains. Since $F(0)=W_\infty$, this proves the claim.
+\end{proof}
+Both functions depend only on $\abs k$, and they are continuous, bounded by $W_\infty$, and positive for $k\ne0$. They converge to $W_\infty$ as $\abs k\to\infty$: $W_{\rm N}(k)=W_\infty$ for $\abs k\ge2$, and for $W$ this follows by dominated convergence. For $\abs k\le1$ we have
+\begin{equation}\label{ac:eq:smallk}
+ W(k)\le C\abs k^2,\qquad W_{\rm N}(k)\le C\abs k^3,
+\end{equation}
+the first one because $\abs p<1<\abs{p+k}$ implies $1-\abs p\le\abs k$. So the volume of these $p$ is at most $C\abs k$, and there the integrand is at most $1-\abs p^2\le2\abs k$.
+
+\begin{remark}[other operators]\label{ac:rem:other}
+The proof of Proposition~\ref{ac:prop:pair} uses only that the Dirichlet Laplacian is the compression of an operator $T\ge0$ on a larger space, whose spectral decomposition is known. In Section~\ref{ac:sec:magnetic} we use it for a constant magnetic field and for the fractional Laplacian, and in Section~\ref{ac:sec:lattice} for the lattice.
+\end{remark}
+
+
+\section{The function \texorpdfstring{$W$}{W}}\label{ac:sec:W}
+The function $W$ in \eqref{ac:eq:W} depends only on the length of its argument, and in this section we write $W(k)$ for its value at the vectors of length $k\ge0$. Let
+\begin{equation}\label{ac:eq:Winf}
+ W_\infty=\int_{\abs p<1}(1-\abs p^2)\dd p=\frac{2\omega_d}{d+2},\qquad\tau=\frac{d+2}{12},\qquad\varphi(x)=(1-x^2)_+^{(d+3)/2}\quad(x\in\R),
+\end{equation}
+and let $\mathrm B$ be the Beta function.
+\begin{lemma}\label{ac:lem:W}
+Let $d\ge2$. There is a continuous function $g$ on $[0,\infty)$ with $g(0)=1$, $0\le g\le1$ and
+\[
+ W(k)=W_\infty\,\big(1-g(\tfrac k2)\big)\qquad(k\ge0),
+\]
+and it has the following properties.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item $\displaystyle g(y)=\frac{H(y)}{y\,H'(0)}$ for $y>0$, where $\displaystyle H(y)=\int_0^\infty\big(\varphi(s-y)-\varphi(s+y)\big)\frac{\dd s}s$ is the principal value of $\displaystyle\int_{-1}^1\frac{\varphi(x)}{y-x}\dd x$, and $H'(0)=(d+4)\int\varphi\dd x$.
+\item $y\,(1-y^2)\,g'(y)+\big(1+(d+2)\,y^2\big)\,g(y)=1$ for all $y>0$.
+\item $\displaystyle W(k)\ge W_\infty\,\frac{\tau k^2}{1+\tau k^2}$ for all $k\ge0$.
+\end{enumerate}
+\end{lemma}
+For even $d$ the function $g$ is a polynomial for $y\le1$. For example $g(y)=1-\frac43y^2+\frac8{15}y^4$ for $d=2$, so $W(k)=\frac\pi2\big(\frac{k^2}3-\frac{k^4}{30}\big)$ for $k\le2$. In (c) both sides have the same limit for $k\to\infty$, and their quotient converges to one for $k\to0$, where $W(k)=\frac16\omega_dk^2+\dots$.
+\begin{proof}
+\emph{(a)} Let $K=(k,0,\dots,0)$, $p=(t,\mathsf y)$ with $\mathsf y\in\R^{d-1}$, $a=1-\abs p^2$ and $c=k^2+2kt$. Then $\abs{p+K}^2-1=c-a$ and $\abs{p+K}^2-\abs p^2=c$. So the integrand of $W$ is $a-\frac{a^2}c$ for $0<a<c$, and zero otherwise. It follows that
+\[
+ W(k)=W_\infty-V(k),\qquad V(k)=\int_{\abs p<1}a\,m\dd p,\qquad m=\begin{cases}\min(1,\frac ac)&\text{for }c>0,\\1&\text{for }c\le0.\end{cases}
+\]
+So $0\le V\le W_\infty$. By dominated convergence $V$ is continuous, and $V(k)\to W_\infty$ for $k\to0$. Let $g(y)=V(2y)/W_\infty$. For a fixed $t$ we use $a$ as the variable. With $q=1-t^2$ we have $\dd\mathsf y=\frac12\abs{S^{d-2}}(q-a)^{(d-3)/2}\dd a$ on functions of $\abs{\mathsf y}$ (and $\abs{S^0}=2$). For $h\ge0$ and $j=1,2$ let
+\[
+ E_j(h)=\int_0^ha^j(h-a)^{(d-3)/2}\dd a=\mathrm B\big(j+1,\tfrac{d-1}2\big)\,h^{j+(d-1)/2} .
+\]
+If $c\le0$, then the integral of $a\,m\,(q-a)^{(d-3)/2}$ over $0<a<q$ is $E_1(q)$. If $c\ge q$, it is $\frac1cE_2(q)$. If $0<c<q$, it is
+\[
+ \frac{E_2(q)}c-\int_c^qa\Big(\frac ac-1\Big)(q-a)^{(d-3)/2}\dd a=\frac{E_2(q)-E_2(q-c)}c-E_1(q-c) ,
+\]
+as one sees with the variable $a'=a-c$, since $a(\frac ac-1)=a'+\frac{a'^2}c$. Here $q-c=1-(t+k)^2$. So with $E_j(h)=0$ for $h\le0$
+\[
+ \frac{2V(k)}{\abs{S^{d-2}}}=\int_{t\le-k/2}E_1(1-t^2)\dd t+\int_{t\ge-k/2}\Big[\frac{E_2(1-t^2)-E_2(1-(t+k)^2)}{k\,(k+2t)}-E_1\big(1-(t+k)^2\big)\Big]\dd t .
+\]
+\emph{The terms with $E_1$ cancel,} because $t\mapsto-t-k$ maps $\{t\ge-\frac k2\}$ to $\{t\le-\frac k2\}$. In the rest we put $s=t+\frac k2$ and $y=\frac k2$. Since $E_2(1-x^2)$ is a constant times $\varphi(x)$, we get $V(2y)=C_dH(y)/y$ with $C_d=\frac18\abs{S^{d-2}}\,\mathrm B(3,\frac{d-1}2)$. The function $\varphi$ is twice continuously differentiable and even, and so $H$ is an odd function with a continuous derivative. For $y\to0$ we get $W_\infty=C_dH'(0)$, and this is (a), except for the value of $H'(0)$.
+
+\emph{(b)} Let $\mu=\frac{d+3}2$. In the sense of principal values $H(y)=\int\frac{\varphi(x)}{y-x}\dd x$ and $H'(y)=\int\frac{\varphi'(x)}{y-x}\dd x$. Since $(1-x^2)\varphi'(x)=-2\mu x\varphi(x)$ and $1-y^2=(1-x^2)-(y-x)(y+x)$,
+\[
+ (1-y^2)H'(y)=-2\mu\int\frac{x\,\varphi(x)}{y-x}\dd x-\int(x+y)\,\varphi'(x)\dd x=-2\mu\Big(y\,H(y)-\int\varphi\dd x\Big)+\int\varphi\dd x .
+\]
+So $(1-y^2)H'+2\mu yH=(2\mu+1)\int\varphi\dd x$. For $y=0$ this gives $H'(0)$, and with $H(y)=H'(0)\,y\,g(y)$ and $2\mu-1=d+2$ it is (b).
+
+\emph{(c)} Let $D=d+2$ and $u(y)=(1+\frac D3y^2)^{-1}$. We have to show that $w=u-g\ge0$. We insert $u$ into the left side of (b). Since $u'=-\frac{2D}3y\,u^2$ and $1=u^2(1+\frac D3y^2)^2$,
+\begin{multline*}
+ y\,(1-y^2)\,u'+(1+Dy^2)\,u-1\\
+ =u^2\Big[-\tfrac{2D}3y^2(1-y^2)+\big(1+\tfrac D3y^2\big)\,\tfrac{2D}3y^2\Big]=\tfrac{2D}3\big(1+\tfrac D3\big)\,y^4u^2\ \ge\ 0 .
+\end{multline*}
+So $y(1-y^2)w'+(1+Dy^2)w\ge0$. Let $\varrho(y)=y\,\abs{1-y^2}^{-(D+1)/2}$. For $y\ne1$ we have $\varrho'=\frac{1+Dy^2}{y(1-y^2)}\varrho$. So $(\varrho w)'=\varrho\,\frac{y(1-y^2)w'+(1+Dy^2)w}{y(1-y^2)}$ is nonnegative on $(0,1)$ and not positive on $(1,\infty)$. Moreover $\varrho w\to0$ for $y\to0$, and for $y\to\infty$, because $w$ is bounded and $D>0$. Hence $w\ge0$ on both intervals, and $w(1)\ge0$ by continuity.
+\end{proof}
+
+
+\section{The second term}\label{ac:sec:second}
+\subsection{Proof of Theorem~\ref{ac:thm:dirichlet}}\label{ac:sec:proofD}
+Let $\sigma=1$ first. By Lemma~\ref{ac:lem:W} we have $W(k)\ge\frac{2\omega_d}{d+2}\big(1-(1+\tau\abs k^2)^{-1}\big)$ with $\tau=\frac{d+2}{12}$. We insert this into \eqref{ac:eq:D}. Since $(2\pi)^{-d}\int\abs{\widehat{\one_O}(K)}^2(1+\tau\abs K^2/\Lambda)^{-1}\dd K=\ip{\one_O}{(1-\tau\Lambda^{-1}\Delta)^{-1}\one_O}$, where $\Delta$ is the Laplacian in $\R^d$, we obtain
+\begin{equation}\label{ac:eq:resolvent1}
+ \sum_j(\Lambda-\lambda_j)_+\le L_{1,d}\Lambda^{1+d/2}\,\ip{\one_O}{(1-\tau\Lambda^{-1}\Delta)^{-1}\one_O} .
+\end{equation}
+For $\sigma>1$ we use the identity of Aizenman and Lieb \cite{AL},
+\begin{equation}\label{ac:eq:AL}
+ (\Lambda-\lambda)_+^\sigma=\sigma(\sigma-1)\int_0^\Lambda(\Lambda-\mu)^{\sigma-2}(\mu-\lambda)_+\dd\mu\qquad(\lambda\ge0),
+\end{equation}
+and the fact that the scalar product in \eqref{ac:eq:resolvent1} increases in $\Lambda$, because $(1+\tau\abs K^2/\mu)^{-1}$ increases in $\mu$. Integration of the classical expression $(2\pi)^{-d}\abs O\int(\mu-\abs p^2)_+\dd p$ with the same weight shows
+\begin{equation}\label{ac:eq:ALconst}
+ \sigma(\sigma-1)\int_0^\Lambda(\Lambda-\mu)^{\sigma-2}L_{1,d}\,\mu^{1+d/2}\dd\mu=L_{\sigma,d}\Lambda^{\sigma+d/2} .
+\end{equation}
+This proves the first inequality of \eqref{ac:eq:thmD}. The kernel $G_\Lambda$ of $(1-\tau\Lambda^{-1}\Delta)^{-1}$ is positive, its integral is $1$, and it is a decreasing function of $\abs x$, because the operator is $\int_0^\infty e^{-t}e^{t\tau\Lambda^{-1}\Delta}\dd t$. So the scalar product is $\abs O-\int_O\int_{\R^d\setminus O}G_\Lambda(x-y)\dd y\dd x$, and by the inequality of Riesz it is not larger than the one for the ball with the volume $\abs O$. For the ball it is given by Lemma~\ref{ac:lem:ball}, and this is the second inequality.\qed
+
+\subsection{Sets have a long tail in momentum space}
+For the Neumann problem the weight $W_{\rm N}(k)$ is of the order $\abs k^3$ for small $k$. So it has no lower bound by functions like $1-(1+\tau\abs k^2)^{-1}$, to which positive kernels belong. We use only large momenta.
+\begin{lemma}\label{ac:lem:tail}
+There is a constant $c_d>0$ such that for all measurable sets $O\subset\R^d$ with $0<\abs O<\infty$ and all $R>0$
+\begin{equation}\label{ac:eq:tail}
+ \int_{\abs K>R}\abs{\widehat{\one_O}(K)}^2\dd K\ \ge\ c_d\min\Big(\abs O,\ \frac{\abs O^{(d-1)/d}}R\Big) .
+\end{equation}
+If $O$ does not have finite perimeter, then $R\int_{\abs K>R}\abs{\widehat{\one_O}}^2\dd K\to\infty$ as $R\to\infty$.
+\end{lemma}
+\begin{proof}
+Let $\eta_0\in C_c^\infty(\R^d)$ be rotation invariant with $0\le\eta_0\le1$ and $\eta_0=1$ on the unit ball. The function $f=\eta_0(-i\nabla/R)\one_O$ is the convolution of $\one_O$ with $R^d\Psi(R\,\cdot)$, where $\Psi$ is a real Schwartz function. So $f$ is real and smooth, $f\in L^2$, and $\abs{\nabla f}\le C_1R$ with $C_1=\norm{\nabla\Psi}_{L^1}$. Since $1-\eta_0(K/R)=0$ for $\abs K\le R$,
+\[
+ r:=\norm{\one_O-f}^2\ \le\ (2\pi)^{-d}\int_{\abs K>R}\abs{\widehat{\one_O}(K)}^2\dd K .
+\]
+Let $E_s=\{f>s\}$ for $\frac14<s<\frac34$. We have $\abs{\one_O-f}\ge\frac14$ on the set $\{\frac14<f<\frac34\}$ and on the symmetric difference of $E_s$ and $O$, so the volume of both sets is at most $16\,r$. By the coarea formula
+\begin{equation}\label{ac:eq:coarea}
+ \int_{1/4}^{3/4}\Per(E_s)\dd s=\int_{\{1/4<f<3/4\}}\abs{\nabla f}\dd x\ \le\ 16\,C_1\,R\,r .
+\end{equation}
+If $r\ge\abs O/32$, then \eqref{ac:eq:tail} is true. Otherwise $\frac12\abs O\le\abs{E_s}<\infty$ for all these $s$. The isoperimetric inequality gives $\Per(E_s)\ge c\,\abs O^{(d-1)/d}$, and \eqref{ac:eq:tail} follows from \eqref{ac:eq:coarea}.
+
+If the last statement is false, then $R_j\int_{\abs K>R_j}\abs{\widehat{\one_O}}^2\dd K$ is bounded for a sequence $R_j\to\infty$, and so is $R_jr_j$, where $r_j$ is the number $r$ for $R_j$. Then $r_j\to0$, so for each $s$ the sets $E_s$ that belong to $R_j$ converge to $O$ in volume. The perimeter is lower semicontinuous, so $\frac12\Per(O)\le\int_{1/4}^{3/4}\liminf_j\Per(E_s)\dd s$, and by the lemma of Fatou and \eqref{ac:eq:coarea} this is finite.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{ac:thm:neumann}}\label{ac:sec:proofN}
+The function $W_{\rm N}$ increases with $\abs k$. So $W_{\rm N}(k)\ge c>0$ for $\abs k\ge1$. By \eqref{ac:eq:N} and Lemma~\ref{ac:lem:tail} with $R=\sqrt\Lambda$
+\begin{align*}
+ \Tr(\Lambda-H)_+-L_{1,d}\abs O\Lambda^{1+d/2}&\ge c\,\Lambda^{1+d/2}\int_{\abs K>\sqrt\Lambda}\abs{\widehat{\one_O}(K)}^2\dd K\\
+ &\ge c'\min\big(\abs O\Lambda^{1+d/2},\ \abs O^{(d-1)/d}\Lambda^{(d+1)/2}\big) .
+\end{align*}
+For $\sigma>1$ we use \eqref{ac:eq:AL} for the spectral measure of $H$, \eqref{ac:eq:ALconst}, and for the additional term only the part $\frac\Lambda2<\mu<\Lambda$ of the integral.\qed
+
+\subsection{Proof of Theorem~\ref{ac:thm:perimeter}}\label{ac:sec:proofP}
+Let $w$ be one of the functions $W$ and $W_{\rm N}$. We write $w(s)$ for its value at $\abs k=s$. By \eqref{ac:eq:smallk} and since $w$ is bounded, $\int_0^\infty w(s)s^{-2}\dd s$ is finite. We show
+\begin{equation}\label{ac:eq:perlimit}
+ \liminf_{\Lambda\to\infty}\sqrt\Lambda\,(2\pi)^{-d}\int_{\R^d}\abs{\widehat{\one_O}(K)}^2w(K/\sqrt\Lambda)\dd K\ \ge\ \frac{\Per(O)}\pi\int_0^\infty\frac{w(s)}{s^2}\dd s .
+\end{equation}
+If $\Per(O)=\infty$, this is Lemma~\ref{ac:lem:tail}, because $w\ge c>0$ for $\abs k\ge1$. Let $\Per(O)<\infty$. Let $\eta\in C_c^\infty(\R^d\setminus\{0\})$ be rotation invariant with $0\le\eta\le w$. Then
+\[
+ \psi(z)=(2\pi)^{-d}\int_{\R^d}\eta(k)e^{ik\cdot z}\dd k
+\]
+is a real, rotation invariant Schwartz function with $\int\psi=\eta(0)=0$. With the function
+\[
+ \phi(h)=\abs O-\abs{O\cap(O+h)}=\tfrac12\int_{\R^d}\abs{\one_O(x-h)-\one_O(x)}\dd x
+\]
+we obtain
+\begin{equation}\label{ac:eq:psi}
+ (2\pi)^{-d}\int\abs{\widehat{\one_O}(K)}^2\eta(K/\sqrt\Lambda)\dd K=\int_{\R^d}\psi(z)\,\abs{O\cap(O+\Lambda^{-1/2}z)}\dd z=-\int_{\R^d}\psi(z)\,\phi(\Lambda^{-1/2}z)\dd z .
+\end{equation}
+For a set of finite perimeter $\phi(h)\le\frac12\abs h\Per(O)$, and $t^{-1}\phi(tz)\to\frac12\int_{\partial^*O}\abs{\nu\cdot z}\dd\mathcal H^{d-1}$ as $t\downarrow0$, where $\nu$ is the normal on the reduced boundary $\partial^*O$, see \cite{AFP,Galerne}. By dominated convergence, and because $\psi$ is rotation invariant, $\sqrt\Lambda$ times \eqref{ac:eq:psi} converges to
+\[
+ -\frac{\Per(O)}2\int_{\R^d}\psi(z)\abs{z_1}\dd z .
+\]
+Finally $\abs{z_1}=\frac1\pi\int_{-\infty}^\infty(1-\cos sz_1)s^{-2}\dd s$ and $\int\psi(z)(1-\cos sz_1)\dd z=\eta(0)-\eta(se_1)=-\eta(se_1)$, where $e_1$ is a unit vector. So the limit is $\frac1\pi\Per(O)\int_0^\infty\eta(se_1)s^{-2}\dd s$. Since $w$ is continuous, the supremum of these numbers over all $\eta$ is the right side of \eqref{ac:eq:perlimit}.
+
+It remains to calculate the two integrals.
+\begin{lemma}\label{ac:lem:C0}
+Let $\ell_d=(2\pi)^{d-1}L_{1,d-1}=\int_{\R^{d-1}}(1-\abs y^2)_+\dd y=\frac{2\omega_{d-1}}{d+1}$. Then
+\[
+ \int_0^\infty\frac{W(s)}{s^2}\dd s=\frac{\pi^2}8\,\ell_d,\qquad \int_0^\infty\frac{W_{\rm N}(s)}{s^2}\dd s=\ell_d .
+\]
+\end{lemma}
+\begin{proof}
+For $W_{\rm N}$ an integration by parts gives $\int_0^\infty W_{\rm N}(s)s^{-2}\dd s=\int_0^\infty W_{\rm N}'(s)s^{-1}\dd s=\frac{\omega_{d-1}}2\int_0^2s\,(1-\frac{s^2}4)^{(d-1)/2}\dd s=\frac{2\omega_{d-1}}{d+1}$. For $W$, in \eqref{ac:eq:W} with $k=se_1$ we write $p=(x,y)$ and $p+k=(x',y)$ with $y\in\R^{d-1}$ and $x'=x+s$. The condition is $A:=1-\abs y^2>0$ and $\abs x<\sqrt A<x'$. After the substitution of $\sqrt A\,x$ and $\sqrt A\,x'$ for $x$ and $x'$ the integral is $\ell_d$ times
+\[
+ C_0=\int_{-1}^1\dd x\int_1^\infty\dd x'\,\frac{(1-x^2)(x'^2-1)}{(x'^2-x^2)(x'-x)^2} .
+\]
+We take the mean over $x$ and $-x$, where $\frac1{(x'-x)^2}+\frac1{(x'+x)^2}=\frac{2(x'^2+x^2)}{(x'^2-x^2)^2}$, and substitute $x'=1/t$. This gives
+\[
+ C_0=2\int_0^1\int_0^1\frac{(1-x^2)(1-t^2)(1+x^2t^2)}{(1-x^2t^2)^3}\dd x\dd t .
+\]
+Now $\frac{1+z}{(1-z)^3}=\sum_{m\ge0}(m+1)^2z^m$ and $\int_0^1x^{2m}(1-x^2)\dd x=\frac2{(2m+1)(2m+3)}$. So
+\[
+ C_0=2\sum_{m\ge0}\frac{(2m+2)^2}{(2m+1)^2(2m+3)^2}=\frac12\sum_{m\ge0}\Big(\frac1{2m+1}+\frac1{2m+3}\Big)^2
+ =\frac12\Big(\frac{\pi^2}8+\frac{\pi^2}8-1+1\Big)=\frac{\pi^2}8 .
+\]
+Here we used $\sum(2m+1)^{-2}=\frac{\pi^2}8$ and $\sum\frac2{(2m+1)(2m+3)}=1$.
+\end{proof}
+By Corollary~\ref{ac:cor:forms}, \eqref{ac:eq:perlimit} and Lemma~\ref{ac:lem:C0} the limits in \eqref{ac:eq:perD} and \eqref{ac:eq:perN} for $\sigma=1$ are at least
+\[
+ (2\pi)^{-d}\,\frac{\Per(O)}\pi\cdot\frac{\pi^2}8\,\ell_d=\frac1{16}\,L_{1,d-1}\Per(O)\qquad\text{and}\qquad(2\pi)^{-d}\,\frac{\Per(O)}\pi\,\ell_d=\frac1{2\pi^2}\,L_{1,d-1}\Per(O) .
+\]
+For $\sigma>1$ we integrate with \eqref{ac:eq:AL}. For $\sigma=1$ the differences are nonnegative for every $\mu>0$, so we can put $\mu=\Lambda t$ and use the lemma of Fatou, and \eqref{ac:eq:ALconst} with $d-1$ in place of $d$ turns $L_{1,d-1}\,\mu^{(d+1)/2}$ into $L_{\sigma,d-1}\,\Lambda^{\sigma+(d-1)/2}$.\qed
+
+\section{The sums of the eigenvalues}\label{ac:sec:mean}
+\subsection{The ball}
+Let $O\subset\R^d$ be an open set of finite volume, $O^*$ the ball around $0$ with the volume $\abs O$, and $R$ its radius, so $\omega_dR^d=\abs O$. $I_\nu$ and $K_\nu$ are the modified Bessel functions.
+\begin{lemma}\label{ac:lem:ball}
+For all $m>0$, with the Laplacian $\Delta$ of $\R^d$ and $z=mR$,
+\begin{align*}
+ \ip{\one_O}{(1-m^{-2}\Delta)^{-1}\one_O}\ &\le\ \ip{\one_{O^*}}{(1-m^{-2}\Delta)^{-1}\one_{O^*}}\\
+ &=\ \abs O\,\big(1-d\,I_{d/2}(z)\,K_{d/2}(z)\big)\ \le\ \abs O\,\Big(1-\frac d{\sqrt{4z^2+(d+1)^2}}\Big).
+\end{align*}
+\end{lemma}
+\begin{proof}
+The kernel of $(1-m^{-2}\Delta)^{-1}$ is a positive function of $\abs{x-y}$ that decreases. So the first inequality is the rearrangement inequality of Riesz.
+
+\emph{The ball.} Let $v=(1-m^{-2}\Delta)^{-1}\one_{O^*}$ and $\alpha=\frac d2-1$. This is a radial function, bounded, with a continuous gradient. $1-v$ in $O^*$ and $v$ outside satisfy $(-\Delta+m^2)f=0$. So $1-v=A\,r^{-\alpha}I_\alpha(mr)$ for $r\le R$ and $v=A'\,r^{-\alpha}K_\alpha(mr)$ for $r\ge R$. Since the derivatives of $r^{-\alpha}I_\alpha(mr)$ and $r^{-\alpha}K_\alpha(mr)$ are $m\,r^{-\alpha}I_{\alpha+1}(mr)$ and $-m\,r^{-\alpha}K_{\alpha+1}(mr)$, the conditions at $r=R$ and $I_\alpha(z)K_{\alpha+1}(z)+I_{\alpha+1}(z)K_\alpha(z)=\frac1z$ give $A\,R^{-\alpha}=z\,K_{\alpha+1}(z)$. So
+\[
+ \int_{O^*}(1-v)\dd x=d\,\omega_dA\int_0^Rr^{\alpha+1}I_\alpha(mr)\dd r=d\,\omega_dA\,\frac{R^{\alpha+1}}m\,I_{\alpha+1}(z)=d\,\abs O\,I_{d/2}(z)\,K_{d/2}(z) ,
+\]
+and $\ip{\one_{O^*}}v=\abs O-\int_{O^*}(1-v)\dd x$. The last inequality is the following lemma for $\nu=\frac d2$.
+\end{proof}
+\begin{lemma}\label{ac:lem:bessel}
+$\displaystyle I_\nu(z)\,K_\nu(z)\ge\frac1{2\sqrt{z^2+(\nu+\frac12)^2}}$ for all $\nu\ge0$ and $z>0$.
+\end{lemma}
+\begin{proof}
+This follows from known bounds for the quotients $\mathsf r=I_{\nu+1}/I_\nu$ and $\mathsf s=K_{\nu+1}/K_\nu$ \cite{Segura}. The proof is short. Let $\mathsf a=\nu+\frac12$. The recurrence relations give
+\[
+ \mathsf r'=1-\frac{2\mathsf a}z\,\mathsf r-\mathsf r^2,\qquad\mathsf s'=\mathsf s^2-\frac{2\mathsf a}z\,\mathsf s-1 .
+\]
+The right sides vanish at the positive numbers $\mathsf r_0=\frac1z(\sqrt{z^2+\mathsf a^2}-\mathsf a)$ and $\mathsf s_0=\frac1z(\sqrt{z^2+\mathsf a^2}+\mathsf a)$. The function $\mathsf r_0$ increases, and $\mathsf s_0$ decreases to $1$. For small $z$ we have $\mathsf r\approx\frac z{2\nu+2}<\frac z{2\nu+1}\approx\mathsf r_0$. At the first point with $\mathsf r=\mathsf r_0$ we would have $\mathsf r'=0<\mathsf r_0'$, which is not possible. So $\mathsf r\le\mathsf r_0$. If $\mathsf s>\mathsf s_0$ at one point, then $\mathsf s'>0$ there and at all larger points, because $\mathsf s_0$ decreases. So $\mathsf s$ would not converge to $1$ for $z\to\infty$, which is not true. Hence $\mathsf s\le\mathsf s_0$, and
+\[
+ \frac1z=I_\nu K_{\nu+1}+I_{\nu+1}K_\nu=I_\nu K_\nu\,(\mathsf s+\mathsf r)\le I_\nu K_\nu\,(\mathsf s_0+\mathsf r_0)=\frac{2\sqrt{z^2+\mathsf a^2}}z\,I_\nu K_\nu .\qedhere
+\]
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{ac:thm:mean}}
+We have to show
+\begin{equation}\label{ac:eq:mean}
+ \sum_{k=1}^n\lambda_k\ \ge\ \sum_{k=1}^nP_k,\qquad P_k=4\pi^2\Big(\frac k{\omega_d\abs O}\Big)^{2/d},\qquad\text{so}\quad R^2P_k=4\,\Gamma\big(\tfrac d2+1\big)^{4/d}\,k^{2/d},
+\end{equation}
+for every open set $O\subset\R^d$ of finite volume, all $d\ge2$ and all $n\ge1$. \emph{For large $n$ this follows from Theorem~\ref{ac:thm:dirichlet} and Lemma~\ref{ac:lem:ball}. For small $n$ we use what is known about the first eigenvalues.} The ranges of $n$ overlap or touch in every dimension:
+\begin{center}
+\begin{tabular}{l|l|l|l}
+ & Lemma~\ref{ac:lem:first} & Lemma~\ref{ac:lem:small} & Lemma~\ref{ac:lem:large}\\\hline
+$d=2$ & $n\le2$ & $3\le n\le12$ & $n\ge13$\\
+$d=3$ & $n\le3$ & $n=4,5$ & $n\ge6$\\
+$d=4$ & $n\le4$ & & $n\ge5$\\
+$d\ge5$ & $n\le d$ & & $n\ge d$
+\end{tabular}
+\end{center}
+\begin{lemma}\label{ac:lem:large}
+The inequality \eqref{ac:eq:mean} holds if $n\ge13$ for $d=2$, $n\ge6$ for $d=3$, $n\ge5$ for $d=4$, and $n\ge d$ for $d\ge5$.
+\end{lemma}
+\begin{proof}
+We have $\sum_{k\le n}\lambda_k\ge n\Lambda-\sum_k(\Lambda-\lambda_k)_+$ for every $\Lambda$, and we take $\Lambda=P_n$. Theorem~\ref{ac:thm:dirichlet} with $\sigma=1$ and Lemma~\ref{ac:lem:ball} with $m^2=\Lambda/\tau$ bound the last sum. Since $(2\pi)^{-d}\omega_d\abs OP_n^{d/2}=n$, we have $L_{1,d}\abs OP_n^{1+d/2}=\frac{2n}{d+2}P_n$, and so
+\begin{gather*}
+ \sum_{k=1}^n\lambda_k\ \ge\ P_n\,\Big(\frac{nd}{d+2}+\frac{2n}{d+2}\cdot\frac d{\sqrt{4z^2+(d+1)^2}}\Big),\\
+ 4z^2=\frac{48}{d+2}\,R^2P_n=\frac{192}{d+2}\,\Gamma\big(\tfrac d2+1\big)^{4/d}\,n^{2/d} .
+\end{gather*}
+The function $t^{2/d}$ is concave on $[0,1]$. So the trapezoidal rule is a lower bound for its integral, and
+\begin{equation}\label{ac:eq:trapez}
+ \sum_{k=1}^nP_k=P_n\sum_{k=1}^n\Big(\frac kn\Big)^{2/d}\le P_n\,\Big(\frac{nd}{d+2}+\frac12\Big) .
+\end{equation}
+\emph{So we need only a gain of $\frac12P_n$.} It is enough that $4nd\ge(d+2)\sqrt{4z^2+(d+1)^2}$, that is,
+\begin{equation}\label{ac:eq:enough}
+ \frac{16\,n^2d^2}{(d+2)^2}\ \ge\ \frac{192}{d+2}\,\Gamma\big(\tfrac d2+1\big)^{4/d}\,n^{2/d}+(d+1)^2 .
+\end{equation}
+If this holds for one $n$, then it holds for all larger $n$: after division by $n^{2/d}$ the left side increases in $n$, and the right side does not.
+
+$d=2$: the condition is $4n^2\ge48n+9$, and it holds for $n\ge13$. $d=3$: here $\Gamma(\frac52)^{4/3}=(\frac{9\pi}{16})^{2/3}<1.4619$, and for $n=6$ we have $5.76\cdot36=207.36$ on the left side and less than $38.4\cdot1.4619\cdot3.3020+16<201.4$ on the right side. $d=4$: the condition is $\frac{64}9n^2\ge64\sqrt n+25$, and for $n=5$ this is $177.7\dots\ge168.1\dots$.
+
+$d\ge5$: we have $\Gamma(\nu+1)^{1/\nu}\le\frac{\nu+1}2$ for all real $\nu\ge1$. In fact, $\nu\log\frac{\nu+1}2-\log\Gamma(\nu+1)$ is zero for $\nu=1$, and since $\frac{\Gamma'}\Gamma(x)<\log x-\frac1{2x}$, its derivative is at least $1-\log2-\frac1{2(\nu+1)}>0$. So $\Gamma(\frac d2+1)^{4/d}\le\frac1{16}(d+2)^2$. For $n=d$ we have $n^{2/d}\le5^{2/5}<1.904$, because $x^{1/x}$ decreases for $x\ge e$. So the right side of \eqref{ac:eq:enough} is at most $22.85\,(d+2)+(d+1)^2$. The left side is at least $16\cdot\frac{25}{49}\,d^2\ge8.16\,d^2$. The difference is at least $7.16\,d^2-24.85\,d-46.7$, which is positive for $d=5$ and increases for $d\ge5$.
+\end{proof}
+Let $j$ be the first positive zero of the Bessel function $J_{d/2-1}$. The inequality of Faber and Krahn is $\lambda_1\ge j^2/R^2$, and the one of Krahn and Szeg\H o is $\lambda_2\ge2^{2/d}j^2/R^2$, see \cite{Henrot}. Both hold for all open sets of finite volume, for unbounded ones by exhaustion from inside, as in the proof of Lemma~\ref{ac:lem:small}.
+\begin{lemma}[The first $d$ eigenvalues]\label{ac:lem:first}
+We have $\lambda_k\ge P_k$ for every $k\le d$, for every open set of finite volume in $\R^d$, $d\ge2$.
+\end{lemma}
+\emph{This is known.} Freitas \cite{Freitas} proves P\'olya's bound for the first eigenvalues, and their number grows exponentially with $d$. We give the short proof of what we need.
+\begin{proof}
+Let $\nu=\frac d2$ and $G_\nu=4\,\Gamma(\nu+1)^{2/\nu}\nu^{1/\nu}$. For $2\le k\le d$ we have $R^2P_k\le2^{2/d}G_\nu$ by \eqref{ac:eq:mean}, and $R^2P_1\le G_\nu$. So it is enough to show $j^2\ge G_\nu$.
+
+The sum of the powers $-4$ of the positive zeros of $J_{\nu-1}$ is $(16\,\nu^2(\nu+1))^{-1}$ \cite[Section~15.51]{Watson}. So $j^2>4\nu\sqrt{\nu+1}$. For $2\le d\le24$ the quotient of $4\nu\sqrt{\nu+1}$ and $G_\nu$ is larger than $1.22$, as one calculates for these $23$ numbers $d$. (The largest value is $\sqrt2$ for $d=2$, and the smallest one is $\sqrt{3/2}$ for $d=4$.) For $d\ge24$ we use $j^2>(\nu-1)(\nu+1)=\nu^2-1$ \cite[Section~15.3]{Watson} and Stirling's formula $\Gamma(\nu+1)\le\sqrt{2\pi\nu}\,(\nu/e)^\nu e^{1/(12\nu)}$, which gives
+\[
+ \frac{G_\nu}{\nu^2}\le\frac4{e^2}\,(2\pi\nu^2)^{1/\nu}\,e^{1/(6\nu^2)} .
+\]
+The right side decreases for $\nu\ge12$, and for $\nu=12$ it is smaller than $0.96$, while $1-\nu^{-2}>0.99$.
+\end{proof}
+\begin{lemma}\label{ac:lem:small}
+The inequality \eqref{ac:eq:mean} holds for $d=3$ and $n=4,5$, and for $d=2$ and $3\le n\le12$.
+\end{lemma}
+\begin{proof}
+\emph{$d=3$.} Here $j=\pi$, and $j^2/(R^2P_1)=\frac{\pi^2}4\,(\frac{16}{9\pi})^{2/3}>1.688$. So $\sum_{k\le n}\lambda_k\ge1.688\,\big(1+(n-1)\,2^{2/3}\big)P_1$, and this is larger than $9.72\,P_1$ for $n=4$ and larger than $12.40\,P_1$ for $n=5$. The sums of the numbers $P_k$ are smaller than $7.19\,P_1$ and $10.12\,P_1$.
+
+\emph{$d=2$.} We may assume $\abs O=\pi$, so $R=1$ and $P_k=4k$. Let $Z(t)=\sum_{k\ge1}e^{-t\lambda_k(O^*)}$ for the unit disc $O^*$. Luttinger's inequality \cite{Luttinger} says $\sum_ke^{-t\lambda_k}\le Z(t)$. (For a general open set we exhaust $O$ from inside by bounded open sets $O_m$ with a smooth boundary. Their eigenvalues decrease to those of $O$, and the function $Z$ of the disc with the volume $\abs{O_m}\le\pi$ is at most $Z$.) Since the exponential function is convex,
+\[
+ n\exp\Big(-\frac tn\sum_{k=1}^n\lambda_k\Big)\le\sum_{k=1}^ne^{-t\lambda_k}\le Z(t),\qquad\text{so}\quad\sum_{k=1}^n\lambda_k\ge\frac nt\log\frac n{Z(t)} .
+\]
+The eigenvalues of the disc are the squares of the positive zeros of $J_0$, and, with the multiplicity two, of $J_1,J_2,\dots$. There are $22$ different squares below $180$, which belong to $40$ eigenvalues. Rounded down they are, with a star for the multiplicity one, $5.78^*$, $14.68$, $26.37$, $30.47^*$, $40.70$, $49.21$, $57.58$, $70.84$, $74.88^*$, $76.93$, $95.27$, $98.72$, $103.49$, $122.42$, $122.90$, $135.02$, $139.04^*$, $149.45$, $152.24$, $169.39$, $177.52$, $178.33$. By the inequality of Li and Yau \cite{LY} $\lambda_k(O^*)\ge\frac12P_k=2k$, so the number $\mathcal N(\Lambda)$ of the eigenvalues of the disc below $\Lambda$ is at most $\frac12\Lambda$. An integration by parts shows that the eigenvalues above $X=180$ contribute to $Z(t)$ at most $\int_X^\infty t\,e^{-t\Lambda}\,\mathcal N(\Lambda)\dd\Lambda\le\frac12(X+\frac1t)e^{-tX}$. This gives the following table, in which the upper bounds for $Z(t)$ are rounded up and the lower bounds for the sums are rounded down.
+\begin{center}
+\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{l|cccccccccc}
+$n$&3&4&5&6&7&8&9&10&11&12\\\hline
+$t$&0.16&0.13&0.1&0.09&0.08&0.07&0.06&0.055&0.05&0.047\\
+$Z(t)\le$&0.629&0.868&1.271&1.473&1.731&2.069&2.531&2.832&3.201&3.467\\
+$\sum_{k\le n}\lambda_k\ge$&29.2&47.0&68.4&93.6&122.2&154.5&190.2&229.3&271.5&317.0\\
+$\sum_{k\le n}P_k=2n(n+1)$&24&40&60&84&112&144&180&220&264&312
+\end{tabular}
+\end{center}
+This proves the lemma and Theorem~\ref{ac:thm:mean}.
+\end{proof}
+
+\subsection{Large \texorpdfstring{$n$}{n}, and the Neumann problem}\label{ac:sec:sumsN}
+In this subsection $c,C>0$ are constants that depend only on $d\ge2$. Let $\mu_1\le\mu_2\le\dots$ be the numbers of the min-max principle for the Neumann Laplacian $H$ in $O$. These are its eigenvalues, if the spectrum is discrete.
+\begin{proof}[Proof of \eqref{ac:eq:meanN1} in Theorem~\ref{ac:thm:meanN}]
+If $\mu_n=0$, then $\sum_{k\le n}\mu_k=0$, and the supremum in \eqref{ac:eq:dualN} is not negative. Let $\mu_n>0$. For $\Lambda=\mu_n$ less than $n$ of the numbers $\mu_k$ are smaller than $\Lambda$, so $\Tr(\mu_n-H)_+=\sum_{k\le n}(\mu_n-\mu_k)$. (If $\mu_n$ is the bottom of the essential spectrum, then by the min-max principle there are fewer than $n$ eigenvalues below it, and $(\mu_n-H)_+$ vanishes on the rest of the spectrum, so this is still true.) Hence with $\Lambda=\mu_n$
+\begin{equation}\label{ac:eq:dualN}
+ \sum_{k=1}^n\mu_k=n\mu_n-\Tr(\mu_n-H)_+\ \le\ \sup_{\Lambda\ge0}\big(n\Lambda-L_{1,d}\abs O\Lambda^{1+d/2}-X(\Lambda)\big),
+\end{equation}
+where $X(\Lambda)=c\min(\abs O\Lambda^{1+d/2},\abs O^{(d-1)/d}\Lambda^{(d+1)/2})$ is the additional term of Theorem~\ref{ac:thm:neumann} for $\sigma=1$. Let $F(\Lambda)=n\Lambda-L_{1,d}\abs O\Lambda^{1+d/2}$. This function increases for $\Lambda\le P_n$ and decreases for $\Lambda\ge P_n$, and since $L_{1,d}\abs OP_n^{d/2}=\frac{2n}{d+2}$ we have $F(P_n)=\frac d{d+2}nP_n$. For $\Lambda\le\frac12P_n$ we have $F(\Lambda)\le F(\frac12P_n)\le F(P_n)-c\,nP_n$. For $\Lambda\ge\frac12P_n$ we have $\abs O\Lambda^{d/2}\ge cn$. So
+\[
+ X(\Lambda)=c\,\abs O^{-2/d}\min\big((\abs O\Lambda^{d/2})^{1+2/d},(\abs O\Lambda^{d/2})^{1+1/d}\big)\ \ge\ c\,\abs O^{-2/d}\,n^{1+1/d} .
+\]
+Since $nP_n=C\abs O^{-2/d}n^{1+2/d}$, both cases give \eqref{ac:eq:meanN1}.
+\end{proof}
+Since $P_s=4\pi^2(s/(\omega_d\abs O))^{2/d}$ increases in $s\ge0$, we have
+\begin{equation}\label{ac:eq:sumP}
+ \sum_{k=0}^{n-1}P_k=\sum_{k=1}^nP_k-P_n\ \ge\ \int_0^nP_s\dd s-P_n=\frac d{d+2}\,nP_n-C\abs O^{-2/d}n^{2/d} .
+\end{equation}
+The exponent $\frac2d$ is smaller than $1+\frac1d$. So \eqref{ac:eq:meanN1} implies \eqref{ac:eq:meanN2} for all $n$ that are large enough, depending on $d$. The proof for all $n\ge n_d$ is in Section~\ref{ac:sec:explicit}.
+\begin{proof}[Proof of Corollary~\ref{ac:cor:infinite}]
+For the Dirichlet problem we take $\Lambda=P_n$ in $\sum_{k\le n}\lambda_k\ge n\Lambda-\sum_k(\Lambda-\lambda_k)_+$. Theorem~\ref{ac:thm:dirichlet} and \eqref{ac:eq:trapez} give
+\[
+ \sum_{k=1}^n(\lambda_k-P_k)\ \ge\ P_n\Big(\frac{2n}{d+2}\cdot\frac d{\sqrt{(d+1)^2+48R^2P_n/(d+2)}}-\frac12\Big)\ \ge\ c\,\abs O^{-2/d}\,n^{1+1/d}\qquad(n\ge C),
+\]
+because $R^2P_n=Cn^{2/d}$. So for each $n\ge C$ there is a number $k\le n$ with $\lambda_k-P_k\ge c\abs O^{-2/d}n^{1/d}\ge c\abs O^{-2/d}k^{1/d}$. For $n\to\infty$ the difference $\lambda_k-P_k$ of these $k$ is not bounded, so there are infinitely many of them. For the Neumann problem we use \eqref{ac:eq:meanN1} and \eqref{ac:eq:sumP} in the same way.
+\end{proof}
+\begin{proof}[Proof of Corollary~\ref{ac:cor:convex}]
+Let $n\ge1$. For each $k\le n$ let $-s_k$ be a slope of a supporting line of $f$ at $\lambda_k$. Since $f$ is convex and does not increase, we can choose $s_1\ge s_2\ge\dots\ge s_n\ge0$. Then $f(P_k)\ge f(\lambda_k)-s_k(P_k-\lambda_k)$, and
+\[
+ \sum_{k=1}^n\big(f(P_k)-f(\lambda_k)\big)\ \ge\ \sum_{k=1}^ns_k(\lambda_k-P_k)=\sum_{m=1}^n(s_m-s_{m+1})\sum_{k=1}^m(\lambda_k-P_k)\ \ge\ 0
+\]
+with $s_{n+1}=0$, by Theorem~\ref{ac:thm:mean}. Now let $n\to\infty$. For the last statement we use $f(t)=t^{-s}$. In the first inequality of \eqref{ac:eq:riesz} we take $f(t)=(\Lambda-t)_+^\sigma$, and the second one follows from $P_k\ge P_t$ for $k-1\le t\le k$, since $\int_0^\infty(\Lambda-P_t)_+^\sigma\dd t=L_{\sigma,d}\abs O\Lambda^{\sigma+d/2}$.
+\end{proof}
+
+\subsection{Explicit numbers for the Neumann problem}\label{ac:sec:explicit}
+We show that \eqref{ac:eq:meanN2} holds for
+\begin{equation}\label{ac:eq:nd}
+ n\ge n_d,\qquad n_2=50,\qquad n_d=5d\quad(d\ge3).
+\end{equation}
+The function $W_{\rm N}(k)$ is of the order $\abs k^3$ for small $k$, and so the inequality of Riesz cannot be used for it. \emph{With a slightly smaller Fermi ball in the trial operator the weight is of the order $\abs k$, and the inequality can be used.} The price is a small part of the volume term.
+
+For $0<u<1$ let $f=(1-u)^{1/2}$ and
+\begin{equation}\label{ac:eq:gain}
+ \mathsf h_u(\nu)=\nu\,\bigg(\frac{\omega_{d-1}}{\omega_d}\cdot\frac{4d}{d+1}\cdot\frac{(1-u)^{d/2}\sqrt{2u}}{\sqrt{\frac{32}{d+1}R^2P_\nu+\frac{(d+1)^2}{1-u}}}-\frac d4\,u^2\bigg)\qquad(\nu>0),
+\end{equation}
+where $P_\nu=4\pi^2(\nu/(\omega_d\abs O))^{2/d}$, so $R^2P_\nu=4\,\Gamma(\frac d2+1)^{4/d}\nu^{2/d}$.
+\begin{lemma}\label{ac:lem:smallball}
+For every open set $O$ with $0<\abs O<\infty$, all $0<u<1$ and all $\nu>0$ we have, with $\Lambda=P_\nu$,
+\[
+ \Tr(\Lambda-H)_+\ \ge\ \Lambda\,\Big(\frac{2\nu}{d+2}+\mathsf h_u(\nu)\Big) .
+\]
+\end{lemma}
+\begin{proof}
+We repeat the proof of Proposition~\ref{ac:prop:neumann} with the operator $A_f=\int_{\abs p^2<f^2\Lambda}\ket{u_p}\langle u_p\rvert\dd p$ and the trial operator $1-(1-A_f)^2$. Now both integrals in \eqref{ac:eq:neumann} are over the ball $\abs p^2<f^2\Lambda$. We take $\sqrt\Lambda$ as the unit of momentum and write $1-p\cdot q=u+(f^2-p\cdot q)$. With $\kappa=\abs k/f$ and the function $F$ in the proof of Corollary~\ref{ac:cor:forms}
+\[
+ \int_{\abs p<f}(1-\abs p^2)\dd p=f^du\,\omega_d+f^{d+2}W_\infty,\qquad\int_{\abs p,\,\abs{p+k}<f}(1-p\cdot(p+k))\dd p=f^du\,\omega(\kappa)+f^{d+2}F(\kappa),
+\]
+where $\omega(\kappa)=2\omega_{d-1}\int_{\kappa/2}^1(1-t^2)_+^{(d-1)/2}\dd t$ is the volume of the intersection of two unit balls whose centers have the distance $\kappa$. Let $\ell=W_\infty-f^du\,\omega_d-f^{d+2}W_\infty$. As in the proof of Corollary~\ref{ac:cor:forms} we obtain
+\begin{equation}\label{ac:eq:NT}
+ \Tr(\Lambda-H)_+\ \ge\ (2\pi)^{-d}\Lambda^{1+d/2}\Big(\abs O\,(W_\infty-\ell)+(2\pi)^{-d}\int_{\R^d}\abs{\widehat{\one_O}(K)}^2\,T(K/\sqrt\Lambda)\dd K\Big),
+\end{equation}
+\[
+ T(k)=f^du\,(\omega_d-\omega(\kappa))+f^{d+2}W_{\rm N}(\kappa)=f^d\omega_{d-1}\int_0^\kappa\Big(u+\frac{1-u}2\,s^2\Big)\Big(1-\frac{s^2}4\Big)_+^{(d-1)/2}\dd s .
+\]
+The first bracket in the integral is at least $s\sqrt{2u(1-u)}$. So with $\tau=\frac{d+1}{8f^2}$, and because $(1-x)_+^{(d+1)/2}\le e^{-(d+1)x/2}$ and $1-e^{-x}\ge\frac x{1+x}$ for $x\ge0$,
+\begin{align*}
+ T(k)&\ \ge\ f^d\omega_{d-1}\sqrt{2u(1-u)}\;\frac4{d+1}\Big(1-\Big(1-\frac{\kappa^2}4\Big)_+^{(d+1)/2}\Big)\\
+ &\ \ge\ C_u\big(1-e^{-\tau\abs k^2}\big)\ \ge\ C_u\Big(1-\frac1{1+\tau\abs k^2}\Big)
+\end{align*}
+with $C_u=\frac{4\,\omega_{d-1}}{d+1}\,(1-u)^{d/2}\sqrt{2u(1-u)}$. By Plancherel and Lemma~\ref{ac:lem:ball} with $m^2=\Lambda/\tau$, that is, $4z^2=\frac{32(1-u)}{d+1}R^2\Lambda$, the integral in \eqref{ac:eq:NT} is at least $(2\pi)^dC_u\abs O\,d\,(4z^2+(d+1)^2)^{-1/2}$. Moreover $\ell$ is zero for $u=0$, and since $W_\infty=\frac{2\omega_d}{d+2}$, its derivative with respect to $u$ is $\frac d2\omega_du\,(1-u)^{d/2-1}\le\frac d2\omega_du$. So $\ell\le\frac d4\omega_du^2$. Now $(2\pi)^{-d}\omega_d\abs O\Lambda^{d/2}=\nu$, and the claim follows.
+\end{proof}
+\begin{proof}[Proof of \eqref{ac:eq:meanN2} for the numbers \eqref{ac:eq:nd}]
+Let $x=\frac2d\le1$.
+
+\emph{Step 1, the sum of the numbers $P_k$.} Since $t^x$ is concave, its value at the center of an interval is at least its mean value. So
+\[
+ \sum_{k=1}^{n-1}\Big(\frac kn\Big)^x\ge n\int_{1/(2n)}^{1-1/(2n)}t^x\dd t=\frac n{1+x}\Big[\Big(1-\frac1{2n}\Big)^{1+x}-\Big(\frac1{2n}\Big)^{1+x}\Big]\ge\frac n{1+x}-\mathsf g_n
+\]
+with $\mathsf g_n=\frac12+\frac{(2n)^{-x}}{2(1+x)}$, and $\sum_{k=0}^{n-1}P_k\ge P_n(\frac{nd}{d+2}-\mathsf g_n)$.
+
+\emph{Step 2, the choice of $u$.} Let $u_2=0.075$, $u_3=0.1$, $u_d=\frac1{2d}$ for $d\ge4$, and
+\[
+ u(\nu)=u_d\,(n_d/\nu)^{2/(3d)}\quad\text{for }\nu\ge n_d,\qquad\mathsf h_0=\mathsf h_{u_d}(n_d) .
+\]
+We show in Step 4 that $\mathsf h_0>0$. If $r=(\nu/n_d)^{1/d}\ge1$, then $u(\nu)=u_dr^{-2/3}$. In \eqref{ac:eq:gain} $1-u$ is not smaller than for $\nu=n_d$, the root in the denominator is at most $r$ times as large, $\sqrt{2u}$ gets the factor $r^{-1/3}$, and $u^2$ the factor $r^{-4/3}$. So $\mathsf h_{u(\nu)}(\nu)\ge r^{d-4/3}\,\mathsf h_0\ge\mathsf h_0$ for all $\nu\ge n_d$.
+
+\emph{Step 3, the sums.} Let $n\ge n_d$, and let $\mathsf F(\nu)=P_\nu(n-\frac{2\nu}{d+2})$. If $\mu_n=0$, then the sum on the left side of \eqref{ac:eq:meanN2} is zero. Otherwise $\mu_n=P_\nu$ for some $\nu>0$. So by the equality $\sum_{k\le n}\mu_k=n\mu_n-\Tr(\mu_n-H)_+$ in \eqref{ac:eq:dualN} and Lemma~\ref{ac:lem:smallball} it is enough to find for every $\nu>0$ a number $u$ with $\mathsf F(\nu)-P_\nu\mathsf h_u(\nu)\le P_n(\frac{nd}{d+2}-\mathsf g_n)$. We have $\mathsf F(n)=\frac{nd}{d+2}P_n$ and $\mathsf F'(\nu)=\frac x\nu P_\nu(n-\nu)$.
+
+If $\nu\ge n$, we take $u=u(\nu)$. Then $\mathsf F(\nu)\le\mathsf F(n)$ and $P_\nu\mathsf h_u(\nu)\ge P_n\mathsf h_0$, and it is enough that $\mathsf h_0\ge\mathsf g_n$.
+
+If $\nu=(1-y)n$ with $0\le y<1$, we take $u=u(n)$. The bracket in \eqref{ac:eq:gain} decreases in $\nu$. So $P_\nu\mathsf h_u(\nu)\ge(1-y)^{1+x}P_n\mathsf h_u(n)\ge(1-y)^{1+x}P_n\mathsf h_0\ge(1-(1+x)y)P_n\mathsf h_0$ by Step 2 and Bernoulli's inequality. Since $x\le1$, we have $P_s/s\ge P_n/n$ for $s\le n$, and $\mathsf F(n)-\mathsf F(\nu)=x\int_\nu^n\frac{P_s}s(n-s)\dd s\ge\frac{x}{2n}P_n(n-\nu)^2=\frac{xn}2\,y^2P_n$. So it is enough that $\mathsf h_0-(1+x)\mathsf h_0y+\frac{xn}2y^2\ge\mathsf g_n$ for all $y$. The minimum over $y$ gives the condition
+\begin{equation}\label{ac:eq:condN}
+ \mathsf h_0-\beta_n\mathsf h_0^2\ \ge\ \mathsf g_n,\qquad\beta_n=\frac{(1+x)^2}{2xn}=\frac{(d+2)^2}{4dn} ,
+\end{equation}
+which contains $\mathsf h_0\ge\mathsf g_n$. Since $\beta_n$ and $\mathsf g_n$ decrease in $n$, we need \eqref{ac:eq:condN} only for $n=n_d$. The same argument holds with a smaller positive number in place of $\mathsf h_0$.
+
+\emph{Step 4, the numbers.} For $d=2,3,4$ we have $\frac{\omega_{d-1}}{\omega_d}=\frac2\pi,\frac34,\frac8{3\pi}$ and $R^2P_{n_d}=200$, $35.56\ldots$, $16\sqrt5$, and \eqref{ac:eq:gain} gives
+\begin{center}
+\begin{tabular}{l|cccccc}
+$d$&$n_d$&$u_d$&$\mathsf h_0\ge$&$\beta_{n_d}\le$&$\mathsf h_0-\beta\mathsf h_0^2\ge$&$\mathsf g_{n_d}\le$\\\hline
+$2$&$50$&$0.075$&$0.516$&$0.04$&$0.505$&$0.503$\\
+$3$&$15$&$0.1$&$0.628$&$0.139$&$0.573$&$0.532$\\
+$4$&$20$&$0.125$&$0.98$&$0.113$&$0.87$&$0.553$
+\end{tabular}
+\end{center}
+where the numbers are rounded to the safe side. Let $d\ge5$. We have $\frac{\omega_{d-1}}{\omega_d}=\pi^{-1/2}\,\Gamma(\frac d2+1)/\Gamma(\frac{d+1}2)\ge(\frac d{2\pi})^{1/2}$, because $\log\Gamma$ is convex. By Bernoulli's inequality $(1-\frac1{2d})^{d/2}\ge\frac34$. In the proof of Lemma~\ref{ac:lem:large} we have seen that $\Gamma(\frac d2+1)^{4/d}\le\frac1{16}(d+2)^2$, so $R^2P_{5d}\le\frac14(d+2)^2(5d)^{2/d}$. We insert this for $\nu=5d$ and $u=\frac1{2d}$ and get
+\[
+ \mathsf h_0\ \ge\ 5\bigg[\frac3{\sqrt{2\pi}}\Big(\frac d{d+1}\Big)^2\Big(\frac{8(d+2)^2(5d)^{2/d}}{(d+1)^3}+\frac{2d}{2d-1}\Big)^{-1/2}-\frac1{16}\bigg] .
+\]
+The functions $(d+2)^2(d+1)^{-3}$, $(5d)^{2/d}$ and $\frac{2d}{2d-1}$ decrease in $d$, and $\frac d{d+1}$ increases. So the right side increases, and for $d=5$ it is larger than $1.18$. Since $\beta_{5d}=\frac{(d+2)^2}{20d^2}\le0.098$, the left side of \eqref{ac:eq:condN} is, with $1.18$ in place of $\mathsf h_0$, at least $1.18-0.098\cdot1.18^2>1.04$, and $\mathsf g_n<1$.
+\end{proof}
+\emph{For $n\le3$ the bound \eqref{ac:eq:meanN2} follows from the inequalities of Weinberger \cite{Weinberger} and of Bucur and Henrot \cite{BucurHenrot}, for the sets for which they are known.} They say $\mu_2\le\mu_2(O^*)$ and $\mu_3\le2^{2/d}\mu_2(O^*)$. The functions $x_1,\dots,x_d$ on the ball show $R^2\mu_2(O^*)\le d+2$. And $d+2\le4\,\Gamma(\frac d2+1)^{4/d}=R^2P_1$, because $2\log\Gamma(s+1)-s\log\frac{s+1}2$ is zero for $s=1$ and increases for $s\ge1$. (With $\psi=\Gamma'/\Gamma$ its derivative is $\frac32-2\gamma_{\rm E}>0$ for $s=1$, where $\gamma_{\rm E}=0.577\ldots$, and it increases, since $\psi'(x)>\frac1x+\frac1{2x^2}$.) So $\mu_{k+1}\le P_k$ for $k=1,2$. For $4\le n<n_d$ we have no proof.
+
+\section{A constant magnetic field}\label{ac:sec:magnetic}
+Let $d=2$, $B>0$ and $\nabla_{\!B}=\nabla+\frac{iB}2(-x_2,x_1)$. The operator $T=-\nabla_{\!B}^2$ in $L^2(\R^2)$ has the eigenvalues $E_n=(2n+1)B$, $n=0,1,2,\dots$, the Landau levels. Let $\Pi_n$ be the projections onto them. Each level has infinite multiplicity, and the kernels satisfy $\Pi_n(x,x)=\frac B{2\pi}$. For an open set $O\subset\R^2$ with $0<\abs O<\infty$ let $H_{B,O}$ be the self-adjoint operator of the closure of the form $\norm{\nabla_{\!B}f}^2$ on $C_c^\infty(O)$, and $\lambda_1(B)\le\lambda_2(B)\le\dots$ its eigenvalues. (The spectrum is discrete, because $\abs O<\infty$.) By Erd\H os, Loss and Vougalter \cite{ELV}, see also \cite{FLW}, we have for $\sigma\ge1$
+\begin{equation}\label{ac:eq:ELV}
+ \sum_k(\Lambda-\lambda_k(B))_+^\sigma\ \le\ \frac{B\abs O}{2\pi}\sum_{n\ge0}(\Lambda-E_n)_+^\sigma .
+\end{equation}
+For bounded sets with a Hardy inequality Kova\v r\'ik and Weidl \cite{KW} improved, for $\sigma=1$, the inequality with the larger main term $\frac{\abs O}{8\pi}\Lambda^2$ of the case $B=0$, by a term of the relative order $\Lambda^{-3/4}$ for convex sets, and of a relative order between $\Lambda^{-1}$ and $\Lambda^{-3/4}$ in general. Frank, Larson and Pfeiffer \cite{FLP} improved \eqref{ac:eq:ELV} for all $O$ by a factor $1-c\,e^{-c'(\sqrt{\Lambda\abs O}+B\abs O)}$. By analogy with the case $B=0$, and with the asymptotic results in \cite{CFFH} for sets with a smooth boundary, one expects a relative correction of the order $\Lambda^{-1/2}$.
+\begin{theorem}\label{ac:thm:magnetic}
+For every $\sigma\ge1$ there is a constant $c_\sigma>0$ such that for all open sets $O\subset\R^2$ with $0<\abs O<\infty$, all $B>0$ and all $\Lambda>0$
+\[
+ \sum_k(\Lambda-\lambda_k(B))_+^\sigma\ \le\ \frac{B\abs O}{2\pi}\sum_{n\ge0}(\Lambda-E_n)_+^\sigma\ \Big(1-c_\sigma\min\big(1,(\Lambda\abs O)^{-1/2}\big)\Big) .
+\]
+\end{theorem}
+\emph{The constant does not depend on $B$, and $O$ is arbitrary.}
+\begin{proof}
+For $\Lambda\le B$ both sides are zero. Let $\Lambda>B$ and $\sigma=1$. Let $N\ge1$ be the number of the levels $E_n<\Lambda$, so $(2N-1)B<\Lambda\le(2N+1)B$, and
+\[
+ a_n=\Lambda-E_n>0\quad(n<N),\qquad b_m=E_m-\Lambda\ge0\quad(m\ge N),\qquad S=\sum_{n<N}a_n .
+\]
+For $f$ in the form domain of $H_{B,O}$, extended by zero, we have $\norm{\nabla_{\!B}f}^2=\sum_nE_n\norm{\Pi_nf}^2$. So the proof of Proposition~\ref{ac:prop:pair} holds with the projections $\Pi_n$ in place of the plane waves, with Hilbert--Schmidt norms in \eqref{ac:eq:cauchy}, and with the projection $\gamma$ onto the eigenfunctions for $\lambda_k(B)<\Lambda$. With $\Tr\Pi_n\one_O=\frac{B\abs O}{2\pi}$ it gives
+\begin{equation}\label{ac:eq:pairB}
+ \frac{B\abs O}{2\pi}\,S-\sum_k(\Lambda-\lambda_k(B))_+\ \ge\ \sum_{n<N\le m}\frac{a_nb_m}{a_n+b_m}\,\norm{\Pi_n\one_O\Pi_m}_{\rm HS}^2 .
+\end{equation}
+
+\emph{The norms.} For $K\in\R^2$ let $z=\frac{\abs K^2}{2B}$. We write $-i\nabla_{\!B}$ with an annihilation operator $\mathsf a$, $[\mathsf a,\mathsf a^\dagger]=1$, such that $T=B(2\mathsf a^\dagger\mathsf a+1)$. Since $e^{-iK\cdot x}(-i\nabla_{\!B})e^{iK\cdot x}=-i\nabla_{\!B}+K$, we have $e^{-iK\cdot x}\mathsf a\,e^{iK\cdot x}=\mathsf a+\alpha$ with a number $\alpha$, $\abs\alpha^2=z$. In the decomposition $L^2(\R^2)=\ell^2(\mathbb N_0)\otimes L^2(\R)$, where $\mathsf a$ acts on the first factor and the operators of the guiding center on the second one, $e^{iK\cdot x}$ is a product of two Weyl operators $D_K\otimes G_K$. With the normalized eigenstates $\ket n$ of $\mathsf a^\dagger\mathsf a$ in $\ell^2(\mathbb N_0)$ let $w_{nm}(K)=\abs{\langle n\rvert D_K\ket m}^2$. The formula of Plancherel for the Weyl operators $G_K$ gives for $u\in L^1\cap L^2(\R^2)$
+\begin{equation}\label{ac:eq:HSB}
+ \norm{\Pi_nu\,\Pi_m}_{\rm HS}^2=\frac B{2\pi}\,(2\pi)^{-2}\int_{\R^2}\abs{\widehat u(K)}^2\,w_{nm}(K)\dd K .
+\end{equation}
+(The factor $\frac B{2\pi}$ can be read off from the sum over $m$, which is $\Tr\Pi_n\abs u^2=\frac B{2\pi}\norm u^2$, because $\sum_mw_{nm}=1$.)
+
+\emph{Large momenta.} For fixed $n$ and $K$ the numbers $w_{nm}(K)$, $m\ge0$, are the distribution of the observable $D_K\mathsf a^\dagger\mathsf aD_K^*=(\mathsf a-\alpha)^\dagger(\mathsf a-\alpha)=\mathsf a^\dagger\mathsf a+\abs\alpha^2-(\alpha\mathsf a^\dagger+\bar\alpha\mathsf a)$ in the state $\ket n$. So its mean value is $n+z$, and its variance is $\norm{(\alpha\mathsf a^\dagger+\bar\alpha\mathsf a)\ket n}^2=(2n+1)z$. Let $n<N$ and $z\ge16N$. By the inequality of Chebyshev the probability of $m<\frac z2$ is at most
+\[
+ \frac{(2n+1)z}{(n+\frac z2)^2}\le\frac{4(2n+1)}z\le\frac{8N}z\le\frac12 .
+\]
+For $m\ge\frac z2\ge8N$ we have $b_m\ge(16N+1)B-(2N+1)B=14NB$ and $a_n\le2NB$, so $\frac{a_nb_m}{a_n+b_m}\ge\frac78a_n$. Hence
+\[
+ \sum_{n<N\le m}\frac{a_nb_m}{a_n+b_m}\,w_{nm}(K)\ \ge\ \frac7{16}\,S\qquad\text{for }\abs K^2\ge32NB .
+\]
+Since $NB\le(2N-1)B<\Lambda$, this holds for $\abs K\ge\sqrt{32\Lambda}$. With \eqref{ac:eq:HSB} and Lemma~\ref{ac:lem:tail} for $d=2$ and $R=\sqrt{32\Lambda}$ the right side of \eqref{ac:eq:pairB} is at least
+\[
+ \frac B{2\pi}\cdot\frac{7S}{16}\,(2\pi)^{-2}\int_{\abs K>\sqrt{32\Lambda}}\abs{\widehat{\one_O}(K)}^2\dd K\ \ge\ c\,\frac B{2\pi}\,S\,\min\big(\abs O,(\abs O/\Lambda)^{1/2}\big) .
+\]
+This is the claim for $\sigma=1$. For $\sigma>1$ we use it for all $\mu<\Lambda$ in place of $\Lambda$, and \eqref{ac:eq:AL}. Here $\min(1,(\mu\abs O)^{-1/2})\ge\min(1,(\Lambda\abs O)^{-1/2})$.
+\end{proof}
+\begin{remark}[the fractional Laplacian]\label{ac:rem:fractional}
+The proof uses little about the operator. For the fractional Laplacian, that is, for the eigenvalues $\lambda_k$ of the form $\int\abs p^{2s}\abs{\ip{u_p}f}^2\dd p$ with $f=0$ outside of $O$, $s>0$, we have $\abs{p+K}^{2s}\ge4^s\Lambda$ if $\abs p^{2s}<\Lambda$ and $\abs K\ge3\Lambda^{1/(2s)}$. So $\frac{ab}{a+b}\ge(1-4^{-s})a$ there, and for every $d\ge2$
+\[
+ \sum_k(\Lambda-\lambda_k)_+\ \le\ (2\pi)^{-d}\abs O\int(\Lambda-\abs p^{2s})_+\dd p\ \Big(1-c_{d,s}\min\big(1,\Lambda^{-1/(2s)}\abs O^{-1/d}\big)\Big) .
+\]
+\end{remark}
+
+\section{The lattice}\label{ac:sec:lattice}
+For a finite set $\Omega\subset\Z^d$ let $h_\Omega$ be the operator $(h_\Omega f)(x)=2d\,f(x)-\sum_{\abs{y-x}=1}f(y)$ on the functions on $\Z^d$ that vanish outside of $\Omega$, restricted to $\Omega$. This is the discrete Laplacian with Dirichlet conditions. Let $e_1\le e_2\le\dots$ be its eigenvalues, and let $\partial_{\rm e}\Omega$ be the set of the bonds $\{x,y\}$ with $x\in\Omega$ and $y\notin\Omega$. The symbol of the Laplacian is
+\[
+ \varepsilon(k)=\sum_{i=1}^d(2-2\cos k_i)=4\sum_{i=1}^d\sin^2\frac{k_i}2\qquad(k\in\mathbb T^d=(\R/2\pi\Z)^d).
+\]
+For $0<\rho<1$ let $\mu=\mu(\rho)$ be the number for which $A=\{p\in\mathbb T^d:\varepsilon(p)<\mu\}$ has the volume $(2\pi)^d\rho$, and let $e(\rho)=(2\pi)^{-d}\int_A\varepsilon(p)\dd p$. This is the energy per site of free fermions of the density $\rho$ on the infinite lattice.
+
+\begin{proof}[Proof of Theorem~\ref{ac:thm:lattice}]
+Let $u_p(x)=(2\pi)^{-d/2}e^{ip\cdot x}\one_\Omega(x)$ for $p\in\mathbb T^d$, and let $\gamma$ be the projection onto the first $N$ eigenvectors, $\rho=N/\abs\Omega$. The proof of Proposition~\ref{ac:prop:pair}, with sums over $\Omega$, integrals over $\mathbb T^d$, and $\varepsilon$ in place of $\abs p^2$, gives
+\begin{equation}\label{ac:eq:latpair}
+ \sum_{j=1}^Ne_j-\mu N+\abs\Omega\,(\mu\rho-e(\rho))\ \ge\ (2\pi)^{-2d}\int_{\mathbb T^d}\abs{\widehat{\one_\Omega}(k)}^2\,W_\mu(k)\dd k,\qquad W_\mu(k)=\int_{\mathbb T^d}\frac{a\,b}{a+b}\dd p,
+\end{equation}
+with $a=(\mu-\varepsilon(p))_+$ and $b=(\varepsilon(p+k)-\mu)_+$, where the integrand is $0$ if $ab=0$. Since $\mu N=\abs\Omega\mu\rho$ and
+\[
+ (2\pi)^{-d}\int_{\mathbb T^d}\abs{\widehat{\one_\Omega}(k)}^2\varepsilon(k)\dd k=\sum_{\{x,y\}:\abs{x-y}=1}\abs{\one_\Omega(x)-\one_\Omega(y)}^2=\abs{\partial_{\rm e}\Omega},
+\]
+the inequality \eqref{ac:eq:FLU} holds with
+\begin{equation}\label{ac:eq:alpha}
+ \alpha(\rho)=(2\pi)^{-d}\inf_{k\ne0}\frac{W_\mu(k)}{\varepsilon(k)} .
+\end{equation}
+\emph{This number is positive.} First we show
+\begin{equation}\label{ac:eq:moment}
+ \int_{\{\varepsilon(p)<\mu<\varepsilon(p+k)\}}(a+b)\dd p=c_A\,\varepsilon(k),\qquad c_A=\int_A\cos p_1\dd p>0 .
+\end{equation}
+In fact, $\int_A(\varepsilon(p+k)-\varepsilon(p))\dd p=c_A\,\varepsilon(k)$, because $A$ is invariant under permutations and reflections of the coordinates. The part of this integral with $p+k\in A$ is zero, since the map $p\mapsto-p-k$ changes the sign of the integrand. In the rest we have $\varepsilon(p+k)-\varepsilon(p)=a+b$, except on a set of measure zero. And $2d\,c_A=\int_A(2d-\varepsilon(p))\dd p>0$, because the integral of $2d-\varepsilon$ over $\mathbb T^d$ is zero and $A$ contains the points where $2d-\varepsilon$ is largest.
+
+Suppose now that $W_\mu(k_j)/\varepsilon(k_j)\to0$ for a sequence $k_j\to k$ with $k_j\ne0$. The integrand in \eqref{ac:eq:latpair} is a bounded and continuous function of $k$ and $p$. So if $k\ne0$, then $W_\mu(k)=0$. Then the set in \eqref{ac:eq:moment} has measure zero, and this contradicts \eqref{ac:eq:moment}. If $k=0$, we may assume that $k_j/\abs{k_j}$ converges to a unit vector $v$. Let $p_0=s\,(\sigma_1,\dots,\sigma_d)$, where $\sigma_i=1$ if $v_i\ge0$ and $\sigma_i=-1$ otherwise, and where $s\in(0,\pi)$ is chosen such that $\varepsilon(p_0)=\mu$. Then $v\cdot\nabla\varepsilon(p_0)=2\sin s\sum_i\abs{v_i}>0$. So there are a neighborhood $\mathcal V$ of $p_0$ and a number $c>0$ with $\varepsilon(p+k_j)-\varepsilon(p)\ge3c\abs{k_j}$ for $p\in\mathcal V$ and large $j$. The set of the $p\in\mathcal V$ with $c\abs{k_j}<\mu-\varepsilon(p)<2c\abs{k_j}$ has at least the measure $c'\abs{k_j}$, and on it $a$ and $b$ are at least $c\abs{k_j}$. Hence $W_\mu(k_j)\ge\frac12cc'\abs{k_j}^2$, and since $\varepsilon(k)\le\abs k^2$, this is a contradiction.
+\end{proof}
+
+\begin{remark}[the size of $\alpha$]\label{ac:rem:alpha}
+Let $a_*(\rho)$ be the best constant in \eqref{ac:eq:FLU}, and let $\xi(\rho)=\mu\rho-e(\rho)=(2\pi)^{-d}\int_A(\mu-\varepsilon(p))\dd p$. Ueltschi \cite[Theorem~2]{Ueltschi} proved $a_*(\rho)\le\frac1{2d}\xi(\rho)$ for $\rho\le\frac12$.
+
+(a) \emph{Low density.} As $\rho\to0$ we have $\alpha(\rho)=\frac1{4d}\xi(\rho)(1+o(1))$, that is, at least one half of the best constant. In \cite{Ueltschi} the lower bound is $\frac2{(3d)^3}\xi(\rho)(1-o(1))$. In fact, $W_\mu(k)\le(2\pi)^d\xi(\rho)$ for all $k$, and for $k=(\pi,\dots,\pi)$ we have $\varepsilon(k)=4d$. On the other hand, let $M\ge3$ and $\varepsilon(k)\ge M^2\mu$. Since $\varepsilon(k)^{1/2}$ is the length of the vector with the components $e^{ik_i}-1$, we have $\varepsilon(p+k)^{1/2}\ge\varepsilon(k)^{1/2}-\varepsilon(p)^{1/2}\ge(M-1)\sqrt\mu$ for $p\in A$. So $b\ge M(M-2)\mu$ and $a\le\mu$, and $W_\mu(k)\ge(1-(M-1)^{-2})(2\pi)^d\xi(\rho)$. If $\varepsilon(k)<M^2\mu$, then $a+b\le\varepsilon(k)^{1/2}\big(\varepsilon(p+k)^{1/2}+\varepsilon(p)^{1/2}\big)\le(M+2)\sqrt{\mu\,\varepsilon(k)}$ on the set in \eqref{ac:eq:moment}. So this set has at least the measure $m=c_A\sqrt{\varepsilon(k)/\mu}\,/(M+2)$. Since $\abs{\{p:\abs{\varepsilon(p)-\mu}<s\}}\le C\mu^{d/2-1}s$ for $s\le\frac\mu2$ and small $\mu$, the argument of part (c) with $s=c\,m\,\mu^{1-d/2}$ gives $W_\mu(k)\ge c\,m^2\mu^{1-d/2}\ge c_M\,\mu^{d/2}\varepsilon(k)$, because $c_A$ is of the order $\mu^{d/2}$. This is much larger than $\xi(\rho)\,\varepsilon(k)\le C\mu^{1+d/2}\varepsilon(k)$.
+
+(b) \emph{Half filling, $d=2$.} For $\rho=\frac12$ we have $\mu=4$, and for $k=(\pi,0)$
+\[
+ W_4(k)=4\int_0^{\pi/2}\!\!\int_p^{\pi-p}\Big(\cos p-\frac{\cos^2x}{\cos p}\Big)\dd x\dd p=12-8G,\quad \frac{W_4(k)}{(2\pi)^2\varepsilon(k)}=\frac{3-2G}{4\pi^2}=0.02958\dots,
+\]
+where $G=\sum_{m\ge0}(-1)^m(2m+1)^{-2}$ is Catalan's constant. Numerically this is the infimum in \eqref{ac:eq:alpha}. The upper bound for $a_*(\frac12)$ is $\frac14\xi(\frac12)=2/\pi^2=0.2026\dots$. The explicit constant in \cite{Goldbaum} is $10^{-13}$.
+
+(c) \emph{All densities.} Let $B=\sup_{s>0}\frac1s\,\abs{\{p\in\mathbb T^d:\abs{\varepsilon(p)-\mu}<s\}}$. This number is finite, except for $d=2$, $\mu=4$, because the density of states is bounded near $\mu$. Then
+\begin{equation}\label{ac:eq:alphalow}
+ \alpha(\rho)\ \ge\ (2\pi)^{-d}\,\frac{c_A^2}{32\,d\,B} .
+\end{equation}
+In fact, $a+b=4\sum_i\sin\frac{k_i}2\sin(p_i+\frac{k_i}2)\le2\sqrt{d\,\varepsilon(k)}$. So by \eqref{ac:eq:moment} the set in \eqref{ac:eq:moment} has at least the measure $m=c_A\sqrt{\varepsilon(k)/(4d)}$. The part of it where $\min(a,b)<s$ has at most the measure $Bs$, because there $0<\mu-\varepsilon(p)<s$ or $0<\varepsilon(p+k)-\mu<s$. With $s=m/(2B)$ we get $W_\mu(k)\ge\frac12\int\min(a,b)\dd p\ge\frac12s\cdot\frac m2=\frac{m^2}{8B}$.
+\end{remark}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{99}
+\bibitem{AL} M. Aizenman and E. H. Lieb, On semi-classical bounds for eigenvalues of Schr\"odinger operators, Phys. Lett. A \textbf{66} (1978), 427--429.
+\bibitem{AFP} L. Ambrosio, N. Fusco and D. Pallara, Functions of Bounded Variation and Free Discontinuity Problems, Oxford University Press, Oxford, 2000.
+\bibitem{AIM} Problems from the Workshops on Low Eigenvalues of Laplace and Schr\"odinger Operators at AIM 2006 (Palo Alto) and MFO 2009 (Oberwolfach), version 6, April 2009, Section~1.
+\bibitem{Berezin} F. A. Berezin, Covariant and contravariant symbols of operators, Izv. Akad. Nauk SSSR Ser. Mat. \textbf{36} (1972), 1134--1167.
+\bibitem{BucurHenrot} D. Bucur and A. Henrot, Maximization of the second non-trivial Neumann eigenvalue, Acta Math. \textbf{222} (2019), 337--361.
+\bibitem{CFFH} H. D. Cornean, S. Fournais, R. L. Frank and B. Helffer, Sharp trace asymptotics for a class of 2D-magnetic operators, Ann. Inst. Fourier (Grenoble) \textbf{63} (2013), 2457--2513.
+\bibitem{ELV} L. Erd\H os, M. Loss and V. Vougalter, Diamagnetic behavior of sums of Dirichlet eigenvalues, Ann. Inst. Fourier (Grenoble) \textbf{50} (2000), 891--907.
+\bibitem{FLPS} N. Filonov, M. Levitin, I. Polterovich and D. A. Sher, P\'olya's conjecture for Euclidean balls, Invent. Math. \textbf{234} (2023), 129--169.
+\bibitem{FLPS2} N. Filonov, M. Levitin, I. Polterovich and D. A. Sher, P\'olya's conjecture for Dirichlet eigenvalues of annuli, preprint, 2025, arXiv:2505.21737.
+\bibitem{FLLS} R. L. Frank, M. Lewin, E. H. Lieb and R. Seiringer, Energy cost to make a hole in the Fermi sea, Phys. Rev. Lett. \textbf{106} (2011), 150402.
+\bibitem{FLW} R. L. Frank, M. Loss and T. Weidl, P\'olya's conjecture in the presence of a constant magnetic field, J. Eur. Math. Soc. \textbf{11} (2009), 1365--1383.
+\bibitem{FL20} R. L. Frank and S. Larson, Two-term spectral asymptotics for the Dirichlet Laplacian in a Lipschitz domain, J. Reine Angew. Math. \textbf{766} (2020), 195--228.
+\bibitem{FL25} R. L. Frank and S. Larson, Riesz means asymptotics for Dirichlet and Neumann Laplacians on Lipschitz domains, Invent. Math. \textbf{241} (2025), 999--1079.
+\bibitem{FL24} R. L. Frank and S. Larson, Semiclassical inequalities for Dirichlet and Neumann Laplacians on convex domains, Comm. Pure Appl. Math. \textbf{79} (2026), 762--822, arXiv:2410.04769.
+\bibitem{FLP} R. L. Frank, S. Larson and P. Pfeiffer, Improved semiclassical eigenvalue estimates for the Laplacian and the Landau Hamiltonian, J. Spectr. Theory \textbf{16} (2026), 243--270, arXiv:2502.02388.
+\bibitem{FLU} J. K. Freericks, E. H. Lieb and D. Ueltschi, Segregation in the Falicov--Kimball model, Comm. Math. Phys. \textbf{227} (2002), 243--279.
+\bibitem{Freitas} P. Freitas, A remark on P\'olya's conjecture at low frequencies, Arch. Math. (Basel) \textbf{112} (2019), 305--311.
+\bibitem{Galerne} B. Galerne, Computation of the perimeter of measurable sets via their covariogram. Applications to random sets, Image Anal. Stereol. \textbf{30} (2011), 39--51.
+\bibitem{GJL} Z. Gan, R. Jiang and F. Lin, The improved Berezin--Li--Yau inequality and Kr\"oger inequality and consequences, Sci. China Math. (2026), doi:10.1007/s11425-025-2522-x, arXiv:2507.20330.
+\bibitem{GLW} L. Geisinger, A. Laptev and T. Weidl, Geometrical versions of improved Berezin--Li--Yau inequalities, J. Spectr. Theory \textbf{1} (2011), 87--109, arXiv:1010.2683.
+\bibitem{GW} L. Geisinger and T. Weidl, Universal bounds for traces of the Dirichlet Laplace operator, J. London Math. Soc. (2) \textbf{82} (2010), 395--419.
+\bibitem{Goldbaum} P. S. Goldbaum, Lower bound for the segregation energy in the Falicov--Kimball model, J. Phys. A \textbf{36} (2003), 2227--2234.
+\bibitem{PairSpin} D. Goel, Splitting into two magnetic phases minimizes the Hubbard doping energy in two dimensions to leading order at strong repulsion and light doping, preprint, December 2026, doi:10.5281/zenodo.25584890.
+\bibitem{SingleHoles} D. Goel, Evaporated holes in the strongly repulsive Hubbard model live alone, each in its own ball of parallel spins, preprint, December 2026, doi:10.5281/zenodo.25613198.
+\bibitem{HS} E. M. Harrell II and J. Stubbe, Two-term, asymptotically sharp estimates for eigenvalue means of the Laplacian, J. Spectr. Theory \textbf{8} (2018), 1529--1550; partial retraction, ibid. \textbf{11} (2021), 903--904.
+\bibitem{HPS} E. M. Harrell II, L. Provenzano and J. Stubbe, Complementary asymptotically sharp estimates for eigenvalue means of Laplacians, Int. Math. Res. Not. IMRN \textbf{2021}, 8405--8450.
+\bibitem{HSS} R. Hempel, L. A. Seco and B. Simon, The essential spectrum of Neumann Laplacians on some bounded singular domains, J. Funct. Anal. \textbf{102} (1991), 448--483.
+\bibitem{Henrot} A. Henrot, Extremum Problems for Eigenvalues of Elliptic Operators, Birkh\"auser, Basel, 2006.
+\bibitem{Ivrii} V. Ya. Ivrii, Second term of the spectral asymptotic expansion of the Laplace--Beltrami operator on manifolds with boundary, Funct. Anal. Appl. \textbf{14} (1980), 98--106.
+\bibitem{KW} H. Kova\v r\'ik and T. Weidl, Improved Berezin--Li--Yau inequalities with magnetic field, Proc. Roy. Soc. Edinburgh Sect. A \textbf{145} (2015), 145--160.
+\bibitem{KVW} H. Kova\v r\'ik, S. Vugalter and T. Weidl, Two dimensional Berezin--Li--Yau inequalities with a correction term, Comm. Math. Phys. \textbf{287} (2009), 959--981.
+\bibitem{Kroger} P. Kr\"oger, Upper bounds for the Neumann eigenvalues on a bounded domain in Euclidean space, J. Funct. Anal. \textbf{106} (1992), 353--357.
+\bibitem{Laptev} A. Laptev, Dirichlet and Neumann eigenvalue problems on domains in Euclidean spaces, J. Funct. Anal. \textbf{151} (1997), 531--545.
+\bibitem{Larson} S. Larson, On the remainder term of the Berezin inequality on a convex domain, Proc. Amer. Math. Soc. \textbf{145} (2017), 2167--2181.
+\bibitem{LiTang} L. Li and L. Tang, Some upper bounds for sums of eigenvalues of the Neumann Laplacian, Proc. Amer. Math. Soc. \textbf{134} (2006), 3301--3307.
+\bibitem{LY} P. Li and S. T. Yau, On the Schr\"odinger equation and the eigenvalue problem, Comm. Math. Phys. \textbf{88} (1983), 309--318.
+\bibitem{Luttinger} J. M. Luttinger, Generalized isoperimetric inequalities, J. Math. Phys. \textbf{14} (1973), 586--593.
+\bibitem{Melas} A. D. Melas, A lower bound for sums of eigenvalues of the Laplacian, Proc. Amer. Math. Soc. \textbf{131} (2003), 631--636.
+\bibitem{Polya54} G. P\'olya, Mathematics and Plausible Reasoning, Princeton University Press, Princeton, 1954.
+\bibitem{Polya61} G. P\'olya, On the eigenvalues of vibrating membranes, Proc. London Math. Soc. (3) \textbf{11} (1961), 419--433.
+\bibitem{Segura} J. Segura, Bounds for ratios of modified Bessel functions and associated Tur\'an-type inequalities, J. Math. Anal. Appl. \textbf{374} (2011), 516--528.
+\bibitem{TW1} Q. Tang and Z. Wang, Strict Dirichlet P\'olya inequality for simply connected planar domains, preprint, October 2026, arXiv:2610.13139.
+\bibitem{TW2} Q. Tang and Z. Wang, Strict Neumann P\'olya inequality for simply connected planar Lipschitz domains, preprint, December 2026, arXiv:2612.14211.
+\bibitem{Ueltschi} D. Ueltschi, Segregation in the asymmetric Hubbard model, J. Stat. Phys. \textbf{116} (2004), 681--697.
+\bibitem{WangXie} Y. Wang and H. Xie, Improved Berezin--Li--Yau bounds for Dirichlet eigenvalues via Fourier coupling and frequency concentration, preprint, November 2026, arXiv:2611.01741.
+\bibitem{Watson} G. N. Watson, A Treatise on the Theory of Bessel Functions, 2nd ed., Cambridge University Press, Cambridge, 1944.
+\bibitem{Weidl} T. Weidl, Improved Berezin--Li--Yau inequalities with a remainder term, in: Spectral Theory of Differential Operators, Amer. Math. Soc. Transl. Ser. 2 \textbf{225} (2008), 253--263, arXiv:0711.4925.
+\bibitem{Weinberger} H. F. Weinberger, An isoperimetric inequality for the $N$-dimensional free membrane problem, J. Rational Mech. Anal. \textbf{5} (1956), 633--636.
+\bibitem{WuPeng} P. Wu and Q. Peng, A uniform perimeter deficit for the Dirichlet counting function on planar convex domains, preprint, December 2026, doi:10.5281/zenodo.25321093.
+\end{thebibliography}
+
+\end{document}

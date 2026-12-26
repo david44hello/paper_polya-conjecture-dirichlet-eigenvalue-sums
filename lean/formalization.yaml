@@ -1,0 +1,347 @@
+version: v0.4
+project:
+  name: >-
+    Polya's (1954) Conjecture Holds for Sums of Dirichlet Eigenvalues (seven compared theorems; lattice unconditional, continuum given classical spectral/PDE/Bessel/perimeter inputs)
+  description: >-
+    Seven compared theorems in RegistryChallenge.lean (with Corollary 1.7 and Theorem 6.1
+    additionally proved in PolyaSums/Paper/Statements.lean and omitted from the Comparator
+    comparison) formalizing the main results of the paper: Dirichlet and abstract Neumann
+    Riesz-mean second-term bounds (Theorems 1.1 and 1.2, for d >= 2, sigma >= 1, Lambda > 0, and
+    non-empty finite-volume open O in R^d), combined Dirichlet and Neumann De Giorgi perimeter
+    liminf bounds (Theorem 1.3, for d >= 2, sigma >= 1, 0 < |O| < infinity), Polya's bound for
+    sums of Dirichlet eigenvalues (Theorem 1.4, for d >= 2, 0 < |O| < infinity, all n >= 1),
+    second-term and Polya-type bounds for sums of abstract Neumann min-max numbers (Theorem 1.5,
+    eq. (1.7) for all n >= 1 and eq. (1.8) for n >= 50 in d = 2 and n >= 5d in d >= 3),
+    infinitely many eigenvalues and min-max numbers satisfying Polya's bound (Corollary 1.6, for
+    d >= 2, 0 < |O| < infinity), and the Freericks-Lieb-Ueltschi lattice eigenvalue sum bound
+    with edge-boundary remainder (Theorem 1.8, unconditional for all d >= 1, 0 < rho < 1, finite
+    Omega in Z^d, and 1 <= N < |Omega| with N = rho |Omega|). The continuum theorems are proved
+    relative to typed hypothesis structures packaging classical spectral decompositions, cited
+    literature theorems, and the short setup/exhaustion reductions disclosed in README.md and
+    WHAT_TO_READ.md, with zero custom Lean axioms.
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math.SP, math.AP]
+  msc2020: [35P15, 35P20, 47A75, 81Q10]
+sources:
+- title: "Polya's (1954) Conjecture Holds for Sums of Dirichlet Eigenvalues on Every Finite-Volume Open Set"
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25628497
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25628497
+  relationship: formalizes
+  note: >-
+    Preprint, December 25, 2026. The formalization follows version 1
+    (doi:10.5281/zenodo.25628498). Theorem 1.8 is proved unconditionally in PolyaSums, and the
+    other eight main results (Theorems 1.1-1.5, Corollaries 1.6-1.7, Theorem 6.1) are proved in
+    PolyaSums given the hypothesis structures listed under fidelity and README.md; seven
+    (Theorems 1.1-1.5, Corollary 1.6, Theorem 1.8) are compared in RegistryChallenge.lean /
+    comparator.json, while Corollary 1.7 and Theorem 6.1 are omitted from the Comparator
+    comparison.
+- title: "Covariant and contravariant symbols of operators"
+  authors: [F. A. Berezin]
+  id: "Math. USSR Izv. 6 (1972), 1117-1151"
+  type: paper
+  relationship: other
+  note: >-
+    Historical origin of the Berezin-Lieb inequality (stated as Proposition 1.24 in
+    Frank-Laptev-Weidl 2023), packaged in NeumannRieszData.berezin_lieb_var together with the
+    diagonalization of A_r (eigenvalues in [0, 1], eigenfunctions in H^1(O)) and the trace
+    formulas for Tr(Lambda - H) A_r and Tr(Lambda - H) A_r^2 derived in Proposition 2.2; Lean
+    derives the polynomial trial-operator bound (neumann_variational_poly) from it.
+- title: "Schrodinger Operators: Eigenvalues and Lieb-Thirring Inequalities"
+  authors: [Rupert L. Frank, Ari Laptev, Timo Weidl]
+  id: "Cambridge Studies in Advanced Mathematics 200, Cambridge University Press, 2023"
+  type: book
+  relationship: other
+  note: >-
+    Discrete positive Dirichlet spectrum and complete H^1_0(O) eigenbasis on arbitrary
+    finite-volume open sets O in R^d (Ch. 3, Section 3.1 / Proposition 3.1, packaged in
+    DirichletSpectrumData), variational principle for Riesz means (Proposition 1.24, in
+    NeumannRieszData.berezin_lieb_var), and min-max Legendre duality (Section 1.1, in
+    NeumannRieszData.minmax_duality).
+- title: "Methods of Modern Mathematical Physics, Vol. IV: Analysis of Operators"
+  authors: [Michael Reed, Barry Simon]
+  id: "Academic Press, 1978"
+  type: book
+  relationship: other
+  note: >-
+    Min-max principle (Theorem XIII.1) underlying NeumannRieszData.minmax_duality (eq. (5.4)).
+- title: "On semi-classical bounds for eigenvalues of Schrodinger operators"
+  authors: [Michael Aizenman, Elliott H. Lieb]
+  id: "Phys. Lett. A 66 (1978), 427-429"
+  type: paper
+  relationship: other
+  note: >-
+    Aizenman-Lieb Riesz-mean lifting identity (eqs. (2)-(4)) for the Neumann Laplacian trace,
+    packaged in NeumannRieszData.rieszTrace_aizenmanLieb.
+- title: "Analysis"
+  authors: [Elliott H. Lieb, Michael Loss]
+  id: "2nd ed., Graduate Studies in Mathematics 14, AMS, 2001"
+  type: book
+  relationship: other
+  note: >-
+    Positivity and radial monotonicity of the Yukawa resolvent kernel (Theorem 6.23) and Riesz
+    symmetric-decreasing rearrangement inequality (Theorem 3.7), underlying
+    RieszResolventRearrangement (which states the resulting first inequality of Lemma 5.1
+    directly; the derivation from Thms. 3.7 and 6.23 is outside Lean).
+- title: "Introduction to Fourier Analysis on Euclidean Spaces"
+  authors: [Elias M. Stein, Guido Weiss]
+  id: "Princeton University Press, 1971"
+  type: book
+  relationship: other
+  note: >-
+    Fourier transform of the indicator function of a Euclidean ball in terms of J_{d/2}
+    (Ch. IV, Theorem 4.15, p. 158), packaged in ModifiedBesselData.hatInd_ball_besselJ.
+- title: "Classical Fourier Analysis"
+  authors: [Loukas Grafakos]
+  id: "3rd ed., Graduate Texts in Mathematics 249, Springer, 2014"
+  type: book
+  relationship: other
+  note: >-
+    Fourier transform of the Euclidean ball indicator function (Appendix B.5, pp. 577-578),
+    packaged in ModifiedBesselData.hatInd_ball_besselJ.
+- title: "A Treatise on the Theory of Bessel Functions"
+  authors: [G. N. Watson]
+  id: "Cambridge University Press, 2nd ed., 1944"
+  type: book
+  relationship: other
+  note: >-
+    Modified Bessel derivative recurrences, Wronskian, and asymptotics (Ch. III, Sections
+    3.7-3.71 and Ch. VII, Section 7.23), Hankel-Nicholson Bessel-product integral (Ch. XIII,
+    Section 13.53 eq. (4), pp. 429-430, packaged in ModifiedBesselData.watson_13_53_integral),
+    and Bessel-J first-zero bounds (Ch. XV, Section 15.3 and Section 15.51 inverse-fourth-power
+    sum in LowEigenvalueClassicalData).
+- title: "Table of Integrals, Series, and Products"
+  authors: [I. S. Gradshteyn, I. M. Ryzhik]
+  id: "7th ed., Academic Press, 2007"
+  type: book
+  relationship: other
+  note: >-
+    Formula 6.541(1) (p. 667; cf. NIST DLMF 10.22.69) for the infinite Bessel-product integral
+    int_0^infty r J_nu(a r)^2 / (r^2 + c^2) dr = I_nu(a c) K_nu(a c), packaged in
+    ModifiedBesselData.watson_13_53_integral.
+- title: "Functions of Bounded Variation and Free Discontinuity Problems"
+  authors: [Luigi Ambrosio, Nicola Fusco, Diego Pallara]
+  id: "Oxford University Press, 2000"
+  type: book
+  relationship: other
+  note: >-
+    De Giorgi perimeter, one-sided coarea inequality on smooth level sets in (1/4, 3/4),
+    Euclidean isoperimetric inequality with some positive constant c > 0 (not the sharp
+    constant), and L^1 lower semicontinuity (Ch. 3, Theorem 3.36, Proposition 3.38, and
+    Theorems 3.40 and 3.46, packaged in DeGiorgiPerimeterData).
+- title: "Computation of the perimeter of measurable sets via their covariogram. Applications to random sets"
+  authors: [Bruno Galerne]
+  id: "Image Anal. Stereol. 30 (2011), 39-51"
+  type: paper
+  relationship: other
+  note: >-
+    Covariogram upper bound and directional derivative at zero in terms of the reduced-boundary
+    normal measure for sets of finite perimeter (Proposition 5 and Theorem 14, packaged in
+    DeGiorgiPerimeterData.covariogram_le and DeGiorgiPerimeterData.reducedBdryLimit).
+- title: "Extremum Problems for Eigenvalues of Elliptic Operators"
+  authors: [Antoine Henrot]
+  id: "Birkhauser, 2006"
+  type: book
+  relationship: other
+  note: >-
+    Faber-Krahn and Krahn-Szego inequalities for the first two Dirichlet eigenvalues
+    (Theorems 3.2.1 and 4.1.1) and unit-disc Dirichlet eigenvalues via Bessel-J zeros
+    (Section 1.2.5), packaged in LowEigenvalueClassicalData.
+- title: "Methods of Mathematical Physics, Vol. I"
+  authors: [Richard Courant, David Hilbert]
+  id: "Interscience, 1953"
+  type: book
+  relationship: other
+  note: >-
+    Source of the 40 rounded-down lower bounds for unit-disc Dirichlet eigenvalues and of
+    lambda_41 >= 180 (Ch. V, Section 5.5, together with Olver Table I and Abramowitz-Stegun
+    Table 9.5; the link to Bessel zeros and exact multiplicities is outside Lean), packaged in
+    LowEigenvalueClassicalData.unitDisc_first40 and unitDisc_eig40_ge.
+- title: "Royal Society Mathematical Tables, Vol. 7: Bessel Functions, Part III: Zeros and Associated Values"
+  authors: [F. W. J. Olver]
+  id: "Cambridge University Press, 1960"
+  type: book
+  relationship: other
+  note: >-
+    Table I (zeros of J_n for 0 <= n <= 20, including J_9 whose first squared zero gives the
+    40th lower bound 178.33; cf. NIST DLMF Section 10.21), packaged in
+    LowEigenvalueClassicalData.unitDisc_first40 and unitDisc_eig40_ge.
+- title: "Handbook of Mathematical Functions"
+  authors: [Milton Abramowitz, Irene A. Stegun]
+  id: "National Bureau of Standards Applied Mathematics Series 55, 1964"
+  type: book
+  relationship: other
+  note: >-
+    Table 9.5 (p. 409; zeros of J_n for 0 <= n <= 8; cf. Olver 1960 Table I for J_9 and NIST
+    DLMF Section 10.21) for the squared zeros of Bessel functions J_m below 180, packaged in
+    LowEigenvalueClassicalData.unitDisc_first40 and unitDisc_eig40_ge.
+- title: "Generalized isoperimetric inequalities"
+  authors: [J. M. Luttinger]
+  id: "J. Math. Phys. 14 (1973), 586-593"
+  type: paper
+  relationship: other
+  note: >-
+    Heat-trace isoperimetric inequality (Section III) comparing an open set of finite area in
+    R^2 to the equal-area disc (LowEigenvalueClassicalData.luttinger_heat_trace).
+- title: "Harmonic Analysis in Phase Space"
+  authors: [Gerald B. Folland]
+  id: "Annals of Mathematics Studies 122, Princeton University Press, 1989"
+  type: book
+  relationship: other
+  note: >-
+    Moyal / Weyl-Plancherel Hilbert-Schmidt identity for Landau-level projections (Theorem 1.30),
+    packaged in MagneticLandauData.landau_weyl_plancherel (eq. (6.3) for u = 1_O, used by
+    library-only Theorem 6.1).
+- title: "Diamagnetic behavior of sums of Dirichlet eigenvalues"
+  authors: [Laszlo Erdos, Michael Loss, Vitali Vougalter]
+  id: "Ann. Inst. Fourier 50 (2000), 891-907"
+  type: paper
+  relationship: other
+  note: >-
+    Landau-level Weyl-Plancherel formula (Section 2) and background for the constant magnetic
+    field bound in R^2 (Theorem 6.1, proved in PolyaSums and omitted from Comparator comparison).
+- title: "Segregation in the Falicov-Kimball model"
+  authors: [J. K. Freericks, Elliott H. Lieb, Daniel Ueltschi]
+  id: "Comm. Math. Phys. 227 (2002), 243-279"
+  type: paper
+  relationship: background
+  note: >-
+    Source of the lattice eigenvalue-sum bound with boundary remainder (Theorem 1.8). Proved
+    unconditionally in the library with zero external hypotheses.
+related_formalizations: []
+prover:
+  name: Lean
+  version: v4.35.0
+dependencies:
+- name: mathlib
+  version: v4.35.0
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: RegistryChallenge
+  solution_module: RegistrySolution
+  comparator_config: comparator.json
+  verification_script: scripts/check.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+  frozen_manifest: FROZEN_STATEMENTS_SHA256SUMS
+summary:
+  title: >-
+    Polya's Conjecture for Sums of Dirichlet Eigenvalues and Second-Term Weyl Bounds (seven compared theorems; lattice unconditional, continuum given classical inputs)
+  abstract: >-
+    Machine-checked Lean 4 proofs of all nine main results of the paper, with seven compared in
+    RegistryChallenge.lean / comparator.json (Theorems 1.1-1.5, Corollary 1.6, and Theorem 1.8)
+    and two additional results (Corollary 1.7 and Theorem 6.1) proved in
+    PolyaSums/Paper/Statements.lean and omitted from the Comparator comparison. Theorem 1.8
+    (the Freericks-Lieb-Ueltschi lattice bound) is unconditional. The continuum results are
+    proved given classical spectral decompositions, abstract Neumann and magnetic interfaces,
+    cited literature theorems, and the short setup/exhaustion reductions disclosed under scope
+    and fidelity: Dirichlet and abstract Neumann Riesz-mean second-term bounds (Theorems 1.1
+    and 1.2), De Giorgi perimeter-law liminf bounds (Theorem 1.3), Polya's conjecture for sums
+    of Dirichlet eigenvalues (Theorem 1.4), Polya-type bounds for sums of abstract Neumann
+    min-max numbers (Theorem 1.5), and infinitely many Dirichlet eigenvalues and abstract
+    Neumann min-max numbers satisfying Polya's bound (Corollary 1.6).
+status:
+  scope: >-
+    All nine headline theorems and corollaries of version 1 are proved in PolyaSums with zero
+    custom Lean axioms; seven (Theorems 1.1-1.5, Corollary 1.6, Theorem 1.8) are compared by
+    Comparator in RegistryChallenge.lean, while Corollary 1.7 (PolyaSums.cor_1_7_convex) and
+    Theorem 6.1 (PolyaSums.thm_6_1_magnetic) remain proved in PolyaSums/Paper/Statements.lean
+    and are omitted from the Comparator comparison. Theorem 1.8 is unconditional (no hypothesis
+    structures). The eight continuum results take typed hypothesis structures packaging
+    classical spectral decompositions, cited theorems from the published literature absent from
+    Mathlib v4.35.0, and the short setup/exhaustion reductions documented under
+    fidelity.divergences and README.md. Not formalized: Proposition 2.1 for general finite-rank
+    0 <= gamma <= 1 (only the spectral-projection case is proved), Remark 2.4, the
+    discrete-spectrum eigenvalue remark in Corollary 1.6, the n <= 3 Neumann discussion at the
+    end of Section 5.4, Remark 6.2 (fractional Laplacian), and eq. (7.2), identity (7.3), and
+    Remark 7.1 (asymptotic/numerical evaluations and explicit lower bound (7.4) for the lattice
+    constant).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    models: [Claude, Gemini, ChatGPT]
+    tool_setup: "Written with the help of AI: Claude, Gemini and ChatGPT wrote the Lean files."
+fidelity:
+  divergences: >-
+    Zero-based Lean indexing is used for eigenvalue sequences (D.eig k = lambda_{k+1},
+    N.mu k = mu_{k+1}, latEigs Omega j = e_{j+1}). DirichletSpectrumData packages the classical
+    spectral decomposition of the Dirichlet Laplacian on an arbitrary finite-volume open set O
+    (discrete positive nondecreasing eigenvalues tending to infinity, complete orthonormal
+    H^1_0(O) weak eigenbasis, and Fourier kinetic energy identity). In Theorem 1.1,
+    resolventForm is defined by its Fourier integral
+    (2pi)^{-d} int |hatInd O K|^2 / (1 + c |K|^2) dK; equality with the operator form
+    <1_O, (1 - c Delta)^{-1} 1_O> is outside Lean. NeumannRieszData models the trace in
+    extended nonnegative reals (ENNReal) and the min-max numbers as abstract functions
+    satisfying Aizenman-Lieb, berezin_lieb_var (which bundles the Berezin-Lieb variational
+    principle with the diagonalization of A_r with eigenvalues in [0, 1] and eigenfunctions in
+    H^1(O) and the two trace formulas for Tr(Lambda - H) A_r and Tr(Lambda - H) A_r^2 from
+    the proof of Proposition 2.2), and minmax_duality (only the first equality of eq. (5.4) for
+    n >= 1 with mu_n > 0); the Neumann Laplacian operator itself is not constructed in Lean.
+    RieszResolventRearrangement directly states the first inequality of Lemma 5.1 between O and
+    the equal-volume ball (derivation from Lieb-Loss Thms. 3.7 and 6.23 is outside Lean). The
+    Bessel functions (besselJ, besselI, besselK; besselJ is an abstract parameter not linked to
+    Mathlib's Complex.besselJ), the Bessel-J zeros (besselJFirstZero, besselJZeros), and the
+    perimeter (Per, with a one-sided coarea inequality on (1/4, 3/4) and an isoperimetric
+    inequality with some positive constant c > 0) are abstract objects with listed classical
+    properties. LowEigenvalueClassicalData assumes Faber-Krahn, Krahn-Szego, and Luttinger
+    directly for every finite-volume open set (the paper's exhaustion from bounded sets is not
+    formalized in Lean), together with Watson's Section 15.3 lower bound, the exact Section
+    15.51 inverse-fourth-power sum (HasSum), a DirichletSpectrumData instance for the unit
+    disc, and the 40 rounded-down lower bounds for its first 40 Dirichlet eigenvalues (and
+    lambda_41 >= 180). In Theorem 1.3, differences are truncated at zero in ENNReal (equivalent
+    to the paper since Per(O) > 0). In Theorems 1.2, 1.5, and Corollary 1.6, the existential
+    constants c and c_d are independent of O, D, N, Lambda, n, and are quantified after the
+    input structures (P in Thm. 1.2; P, hRiesz, B in Thm. 1.5 and Cor. 1.6). In library-only
+    Theorem 6.1, MagneticLandauData has an orthonormal system efunc supported in O with
+    magnetic kinetic energies eig in landauBasis, but no magnetic operator (-i nabla - A)^2,
+    no eigenvalue equation, and no completeness of efunc, and assumes eq. (6.3) for u = 1_O via
+    landau_weyl_plancherel; Theorem 6.1 also takes DeGiorgiPerimeterData for d = 2, and c_sigma
+    is quantified after it. Corollary 1.7 and Theorem 6.1 are proved in PolyaSums and omitted
+    from RegistryChallenge.lean / comparator.json.
+review:
+  status: agent-reviewed
+  reviewers: [Claude]
+  notes: "Claude compared each Lean statement in this entry with the paper. Lean's kernel and lake comparator checked the proofs."
+alignment:
+  namespace: PolyaSums
+  statements:
+  - source: "Theorem 1.1 (Dirichlet Riesz-mean bound, eq. (1.3)): given DirichletSpectrumData, RieszResolventRearrangement, and ModifiedBesselData, proves both inequalities for -Delta (with Fourier resolventForm), d >= 2, every open O in R^d with 0 < |O| < infinity, sigma >= 1, Lambda > 0."
+    lean: PolyaSums.thm_1_1_dirichlet
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1.2 (Neumann Riesz-mean lower bound, eq. (1.4)): for each d >= 2, sigma >= 1, and DeGiorgiPerimeterData P, gives c > 0 (independent of O, N, Lambda) for every open O in R^d with 0 < |O| < infinity, every abstract extended-real NeumannRieszData N, and Lambda > 0."
+    lean: PolyaSums.thm_1_2_neumann
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1.3 (Perimeter liminf bounds, eqs. (1.5) and (1.6)): combined theorem taking DirichletSpectrumData (for -Delta), abstract NeumannRieszData, and DeGiorgiPerimeterData P for d >= 2, every open O in R^d with 0 < |O| < infinity, sigma >= 1."
+    lean: PolyaSums.thm_1_3_perimeter
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1.4 (Polya's bound for sums of Dirichlet eigenvalues): given DirichletSpectrumData, RieszResolventRearrangement, ModifiedBesselData, and LowEigenvalueClassicalData, proves sum_{k=1}^n lambda_k >= sum_{k=1}^n P_k (for -Delta, P_s = 4 pi^2 (s / (omega_d |O|))^{2/d}) for all d >= 2, every open O in R^d with 0 < |O| < infinity, and n >= 1."
+    lean: PolyaSums.thm_1_4_dirichlet_sums
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1.5 (Polya's bound for sums of abstract Neumann min-max numbers, eqs. (1.7) and (1.8)): for each d >= 2 and each DeGiorgiPerimeterData P, RieszResolventRearrangement, and ModifiedBesselData, gives c_d > 0 (independent of O, N, n) with eq. (1.7) for all n >= 1 and eq. (1.8) for all n >= n_d (n_2 = 50, n_d = 5d for d >= 3), P_s = 4 pi^2 (s / (omega_d |O|))^{2/d}, every open O in R^d with 0 < |O| < infinity, and every abstract NeumannRieszData N."
+    lean: PolyaSums.thm_1_5_neumann_sums
+    module: RegistryChallenge
+    status: proved
+  - source: "Corollary 1.6 (Infinitely many eigenvalues satisfy Polya's bound): for each d >= 2 and each DeGiorgiPerimeterData P, RieszResolventRearrangement, and ModifiedBesselData, gives c > 0 (independent of O, D, N) for every open O in R^d with 0 < |O| < infinity, every DirichletSpectrumData D (-Delta), and every abstract NeumannRieszData N (P_s = 4 pi^2 (s / (omega_d |O|))^{2/d}) with gain c |O|^{-2/d} k^{1/d}."
+    lean: PolyaSums.cor_1_6_infinite
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1.8 (Freericks-Lieb-Ueltschi lattice bound, eq. (1.10)): unconditional for (h_Omega f)(x) = 2d f(x) - sum_{y in Omega, |y-x|_1 = 1} f(y) and directed boundary edges |d_e Omega|, for all d >= 1, 0 < rho < 1, finite Omega, and 1 <= N < |Omega| with N = rho |Omega|."
+    lean: PolyaSums.thm_1_8_lattice
+    module: RegistryChallenge
+    status: proved

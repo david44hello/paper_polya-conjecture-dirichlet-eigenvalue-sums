@@ -1,0 +1,20 @@
+{
+  "challenge_module": "RegistryChallenge",
+  "solution_module": "RegistrySolution",
+  "definition_names": [],
+  "theorem_names": [
+    "PolyaSums.thm_1_1_dirichlet",
+    "PolyaSums.thm_1_2_neumann",
+    "PolyaSums.thm_1_3_perimeter",
+    "PolyaSums.thm_1_4_dirichlet_sums",
+    "PolyaSums.thm_1_5_neumann_sums",
+    "PolyaSums.cor_1_6_infinite",
+    "PolyaSums.thm_1_8_lattice"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

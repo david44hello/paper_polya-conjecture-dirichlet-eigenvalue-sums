@@ -952,7 +952,7 @@ private lemma smallball_fourier_reduction
   have hsingle := smallball_single_integral_eq d hd O hO hu0 hu1 hΛ
   obtain ⟨hint_T, hdouble⟩ := smallball_double_integral_eq d hd O hO hu0 hu1 hΛ
   refine ⟨hint_hat, hplanch, hint_T, ?_⟩
-  have hvar := neumann_variational_poly N Λ r 2 (-1) hΛ hr_pos (fun t ht0 ht1 => by
+  have hvar := neumann_variational_poly hO N Λ r 2 (-1) hΛ hr_pos (fun t ht0 ht1 => by
     constructor <;> nlinarith [sq_nonneg (1 - t)])
   have heq :
       (2 * Real.pi) ^ (-(d : ℝ)) * Λ ^ (1 + (d : ℝ) / 2) *

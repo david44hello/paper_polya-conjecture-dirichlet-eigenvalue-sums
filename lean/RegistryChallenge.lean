@@ -54,6 +54,20 @@ def vol {d : ℕ} (O : Set (Euc d)) : ℝ :=
 def IsFiniteVolOpen {d : ℕ} (O : Set (Euc d)) : Prop :=
   IsOpen O ∧ 0 < volume O ∧ volume O < ⊤
 
+/-- A bounded open set `U ⊂ ℝ^d` of positive finite volume with smooth boundary,
+given as `{x | 0 < f x}` for a smooth function `f : ℝ^d → ℝ` with `fderiv ℝ f x ≠ 0`
+whenever `f x = 0`. -/
+def IsSmoothBoundedOpen {d : ℕ} (U : Set (Euc d)) : Prop :=
+  IsFiniteVolOpen U ∧ Bornology.IsBounded U ∧
+  ∃ f : Euc d → ℝ,
+    ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) f ∧
+    (∀ x : Euc d, x ∈ U ↔ 0 < f x) ∧
+    (∀ x : Euc d, f x = 0 → fderiv ℝ f x ≠ 0)
+
+/-- Squared Euclidean gradient norm `|∇f(x)|² = ∑_m |∂_m f(x)|²` of `f : ℝ^d → ℂ`. -/
+def gradNormSq {d : ℕ} (f : Euc d → ℂ) (x : Euc d) : ℝ :=
+  ∑ m : Fin d, ‖fderiv ℝ f x (EuclideanSpace.single m 1)‖ ^ 2
+
 /-- Radius `R_O` of the Euclidean ball with volume `|O|`, so `ω_d R_O^d = |O|`. -/
 def equivRadius {d : ℕ} (O : Set (Euc d)) : ℝ :=
   (vol O / unitBallVol d) ^ (1 / (d : ℝ))
@@ -140,42 +154,54 @@ structure DirichletSpectrumData (d : ℕ) (O : Set (Euc d)) where
 /-- Abstract extended-real Neumann Riesz-mean trace `Tr(Λ - H)_+^σ ∈ [0, ∞]` and
 min-max numbers `0 ≤ μ_1 ≤ μ_2 ≤ ...` (0-indexed: `mu k = μ_{k+1}`) on an arbitrary
 finite-volume open set `O ⊂ ℝ^d` (spectrum need not be discrete; traces may be `∞`):
-extended-real Lebesgue Aizenman–Lieb identity, classical Berezin–Lieb variational principle
-for the positive trace-class integral operator `A_r = ∫_{‖p‖<r} |u_p⟩⟨u_p| dp` (`0 ≤ A_r ≤ 1`),
-and classical min-max Legendre duality (`minmax_duality`). -/
+classical min-max spectral trace representation in `[0, ∞]` (Reed–Simon IV Thm. XIII.1 /
+Frank–Laptev–Weidl 2023 §1.1), and classical Berezin–Lieb variational principle for
+trace-class trial operators `0 ≤ γ = ∑_j β_j |f_j⟩⟨f_j| ≤ 1` with orthonormal
+`f_j ∈ C¹(O) ∩ H¹(O)` (Frank–Laptev–Weidl 2023 Prop. 1.24 / Berezin 1972). -/
 structure NeumannRieszData (d : ℕ) (O : Set (Euc d)) where
   rieszTrace : ℝ → ℝ → ℝ≥0∞
-  rieszTrace_aizenmanLieb : ∀ (σ Λ : ℝ), 1 < σ → 0 < Λ →
-    rieszTrace σ Λ =
-      ENNReal.ofReal (σ * (σ - 1)) *
-        ∫⁻ μ in Set.Ioo (0 : ℝ) Λ,
-          ENNReal.ofReal ((Λ - μ) ^ (σ - 2)) * rieszTrace 1 μ
-  berezin_lieb_var : ∀ (Λ r : ℝ), 0 < Λ → 0 < r →
-    ∃ (α q : ℕ → ℝ),
-      (∀ j : ℕ, 0 ≤ α j ∧ α j ≤ 1) ∧
-      HasSum (fun j : ℕ => α j * q j)
-        (∫ p in Metric.ball (0 : Euc d) r, (Λ - ‖p‖ ^ 2) * (overlapP O p p).re) ∧
-      HasSum (fun j : ℕ => (α j) ^ 2 * q j)
-        (∫ p in Metric.ball (0 : Euc d) r, ∫ q' in Metric.ball (0 : Euc d) r,
-          (Λ - inner ℝ p q') * ‖overlapP O p q'‖ ^ 2) ∧
-      (∀ β : ℕ → ℝ, (∀ j : ℕ, 0 ≤ β j ∧ β j ≤ 1) →
-        Summable (fun j : ℕ => β j * q j) →
-        ENNReal.ofReal (∑' j : ℕ, β j * q j) ≤ rieszTrace 1 Λ)
   mu : ℕ → ℝ
   mu_nonneg : ∀ k : ℕ, 0 ≤ mu k
   mu_mono : Monotone mu
-  minmax_duality : ∀ n : ℕ, 1 ≤ n → 0 < mu (n - 1) →
-    ENNReal.ofReal (∑ k ∈ Finset.range n, mu k) + rieszTrace 1 (mu (n - 1)) =
-      ENNReal.ofReal ((n : ℝ) * mu (n - 1))
+  rieszTrace_eq_tsum : ∀ (σ Λ : ℝ), 1 ≤ σ → 0 < Λ →
+    rieszTrace σ Λ = ∑' k : ℕ, ENNReal.ofReal (posPart (Λ - mu k) ^ σ)
+  berezin_lieb_var : ∀ (Λ : ℝ), 0 < Λ →
+    ∀ (f : ℕ → Euc d → ℂ) (β : ℕ → ℝ),
+      (∀ j : ℕ, 0 ≤ β j ∧ β j ≤ 1) →
+      Summable β →
+      (∀ j : ℕ, β j ≠ 0 → MemLp (f j) 2 (volume.restrict O)) →
+      (∀ j k : ℕ, β j ≠ 0 → β k ≠ 0 →
+        ∫ x in O, star (f j x) * f k x = if j = k then 1 else 0) →
+      (∀ j : ℕ, β j ≠ 0 → ContDiffOn ℝ 1 (f j) O) →
+      (∀ j : ℕ, β j ≠ 0 → IntegrableOn (fun x : Euc d => gradNormSq (f j) x) O) →
+      Summable (fun j : ℕ => β j * ∫ x in O, gradNormSq (f j) x) →
+      ENNReal.ofReal
+        (∑' j : ℕ, β j * (Λ - ∫ x in O, gradNormSq (f j) x)) ≤
+        rieszTrace 1 Λ
 
-/-- Riesz rearrangement inequality for the Yukawa / resolvent form `(1 - m^{-2} Δ)^{-1}` on `ℝ^d`
-(directly stating the first inequality of Lemma 5.1 between `O` and the equal-volume ball;
-positivity and radial monotonicity of the Yukawa kernel, Lieb–Loss 2001 Thm. 6.23, and its
-derivation from Riesz symmetric-decreasing rearrangement, Lieb–Loss 2001 Thm. 3.7, are outside Lean). -/
-def RieszResolventRearrangement (d : ℕ) : Prop :=
-  ∀ (O : Set (Euc d)), IsFiniteVolOpen O → ∀ (m : ℝ), 0 < m →
-    resolventForm O (m⁻¹ ^ 2) ≤
-      resolventForm (Metric.ball (0 : Euc d) (equivRadius O)) (m⁻¹ ^ 2)
+/-- Classical Yukawa resolvent kernel and Riesz symmetric-decreasing rearrangement inequality
+on `ℝ^d` (Lieb–Loss 2001, Thm. 6.23 and Thm. 3.7): for every `m > 0`, the Yukawa kernel `G_m`
+of `(1 - m^{-2} Δ)^{-1}` is integrable, nonnegative, and radially decreasing on `ℝ^d \ {0}`
+(it is singular at the origin for `d ≥ 2`, a null set), with Plancherel quadratic-form identity
+`resolventForm O (m⁻¹ ^ 2) = ∫_{O} ∫_{O} G_m(x - y) dy dx`; and Riesz rearrangement maximizes
+`∫_{O} ∫_{O} G(x - y) dy dx` on the equal-volume ball `Metric.ball 0 (equivRadius O)` for every
+integrable nonnegative kernel `G` that is radially decreasing on `ℝ^d \ {0}`. -/
+structure YukawaRieszData (d : ℕ) where
+  yukawaKernel : ℝ → Euc d → ℝ
+  yukawa_integrable : ∀ m : ℝ, 0 < m → Integrable (yukawaKernel m) volume
+  yukawa_nonneg : ∀ m : ℝ, 0 < m → ∀ x : Euc d, 0 ≤ yukawaKernel m x
+  yukawa_radial_antitone : ∀ m : ℝ, 0 < m → ∀ x y : Euc d,
+    0 < ‖x‖ → ‖x‖ ≤ ‖y‖ → yukawaKernel m y ≤ yukawaKernel m x
+  yukawa_plancherel : ∀ (m : ℝ), 0 < m → ∀ (O : Set (Euc d)), IsFiniteVolOpen O →
+    resolventForm O (m⁻¹ ^ 2) = ∫ x in O, ∫ y in O, yukawaKernel m (x - y)
+  riesz_rearrangement : ∀ (G : Euc d → ℝ),
+    Integrable G volume →
+    (∀ x : Euc d, 0 ≤ G x) →
+    (∀ x y : Euc d, 0 < ‖x‖ → ‖x‖ ≤ ‖y‖ → G y ≤ G x) →
+    ∀ (O : Set (Euc d)), IsFiniteVolOpen O →
+      (∫ x in O, ∫ y in O, G (x - y)) ≤
+        ∫ x in Metric.ball (0 : Euc d) (equivRadius O),
+          ∫ y in Metric.ball (0 : Euc d) (equivRadius O), G (x - y)
 
 /-- Watson's classical Bessel and modified Bessel function identities (`J_ν, I_ν, K_ν`,
 `ν ≥ 0, z > 0`): derivative recurrences, Wronskian, and asymptotics (Watson 1944 Ch. III
@@ -274,9 +300,11 @@ def unitDiscEigLower40 : Fin 40 → ℝ :=
     177.52, 177.52,
     178.33, 178.33]
 
-/-- Classical low-eigenvalue theorems used in Lemmas 5.4 and 5.5 (Faber–Krahn, Krahn–Szegő,
-Watson Bessel-`J` zero bounds §15.3 and §15.51, Luttinger heat-trace inequality in `ℝ²`,
-and the 40 rounded-down squared Bessel zeros of the unit disc below `180`). -/
+/-- Classical low-eigenvalue theorems used in Lemmas 5.4 and 5.5 (existence of discrete
+Dirichlet Laplacian spectrum on bounded open sets, Faber–Krahn and Krahn–Szegő on bounded
+open sets, Watson Bessel-`J` zero bounds §15.3 and §15.51, Luttinger heat-trace inequality
+on smooth bounded open sets in `ℝ²`, and the 40 rounded-down squared Bessel zeros of the
+unit disc below `180`). -/
 structure LowEigenvalueClassicalData where
   besselJFirstZero : ℕ → ℝ
   besselJFirstZero_pos : ∀ d : ℕ, 2 ≤ d → 0 < besselJFirstZero d
@@ -287,10 +315,15 @@ structure LowEigenvalueClassicalData where
   watson_15_51_sum : ∀ d : ℕ, 2 ≤ d →
     HasSum (fun k : ℕ => (besselJZeros d k) ^ (-4 : ℝ))
       (1 / (16 * ((d : ℝ) / 2) ^ 2 * ((d : ℝ) / 2 + 1)))
-  faber_krahn : ∀ (d : ℕ), 2 ≤ d → ∀ (O : Set (Euc d)), IsFiniteVolOpen O →
+  dirichlet_spectrum_exists : ∀ (d : ℕ), 2 ≤ d →
+    ∀ (U : Set (Euc d)), IsFiniteVolOpen U → Bornology.IsBounded U →
+      Nonempty (DirichletSpectrumData d U)
+  faber_krahn : ∀ (d : ℕ), 2 ≤ d → ∀ (O : Set (Euc d)),
+    IsFiniteVolOpen O → Bornology.IsBounded O →
     ∀ (D : DirichletSpectrumData d O),
       (besselJFirstZero d) ^ 2 / (equivRadius O) ^ 2 ≤ D.eig 0
-  krahn_szego : ∀ (d : ℕ), 2 ≤ d → ∀ (O : Set (Euc d)), IsFiniteVolOpen O →
+  krahn_szego : ∀ (d : ℕ), 2 ≤ d → ∀ (O : Set (Euc d)),
+    IsFiniteVolOpen O → Bornology.IsBounded O →
     ∀ (D : DirichletSpectrumData d O),
       (2 : ℝ) ^ ((2 : ℝ) / (d : ℝ)) * (besselJFirstZero d) ^ 2 / (equivRadius O) ^ 2 ≤ D.eig 1
   watson_15_3 : ∀ d : ℕ, 2 ≤ d →
@@ -298,12 +331,10 @@ structure LowEigenvalueClassicalData where
   unitDiscEigs : DirichletSpectrumData 2 (Metric.ball (0 : Euc 2) 1)
   unitDisc_first40 : ∀ k : Fin 40, unitDiscEigLower40 k ≤ unitDiscEigs.eig k.1
   unitDisc_eig40_ge : (180 : ℝ) ≤ unitDiscEigs.eig 40
-  luttinger_heat_trace : ∀ (O : Set (Euc 2)), IsFiniteVolOpen O →
+  luttinger_heat_trace : ∀ (O : Set (Euc 2)), IsSmoothBoundedOpen O →
     ∀ (D : DirichletSpectrumData 2 O) (t : ℝ), 0 < t →
-      Summable (fun k : ℕ => Real.exp (-t * (vol O / Real.pi) * D.eig k)) ∧
-      Summable (fun k : ℕ => Real.exp (-t * unitDiscEigs.eig k)) ∧
-      (∑' k : ℕ, Real.exp (-t * (vol O / Real.pi) * D.eig k)) ≤
-        (∑' k : ℕ, Real.exp (-t * unitDiscEigs.eig k))
+      (∑' k : ℕ, ENNReal.ofReal (Real.exp (-t * (vol O / Real.pi) * D.eig k))) ≤
+        (∑' k : ℕ, ENNReal.ofReal (Real.exp (-t * unitDiscEigs.eig k)))
 
 /-! ## Discrete lattice `ℤ^d` (100% unconditional, zero classical input structures) -/
 
@@ -380,7 +411,7 @@ def fermiEnergy (d : ℕ) (μ : ℝ) : ℝ :=
 
 /-- **Theorem 1.1 (Dirichlet, eq. (1.3))**.
 Assumes `d ≥ 2`, finite-volume open set `O ⊂ ℝ^d` (`0 < |O| < ∞`), `σ ≥ 1`, `Λ > 0`,
-classical Dirichlet spectral data `D`, Riesz rearrangement `hRiesz`, and Watson's modified
+classical Dirichlet spectral data `D`, Yukawa/Riesz rearrangement data `Y`, and Watson's modified
 Bessel data `B`. Concludes both inequalities of eq. (1.3):
 `∑_k (Λ - λ_k)_+^σ ≤ L_{σ,d} Λ^{σ+d/2} ⟨1_O, (1 - (d+2)/(12Λ) Δ)^{-1} 1_O⟩`
 `≤ L_{σ,d} |O| Λ^{σ+d/2} (1 - d / √((d+1)² + (48/(d+2)) Λ R_O²))`. -/
@@ -388,7 +419,7 @@ theorem thm_1_1_dirichlet
     (d : ℕ) (hd : 2 ≤ d)
     (O : Set (Euc d)) (hO : IsFiniteVolOpen O)
     (D : DirichletSpectrumData d O)
-    (hRiesz : RieszResolventRearrangement d)
+    (Y : YukawaRieszData d)
     (B : ModifiedBesselData)
     (σ Λ : ℝ) (hσ : 1 ≤ σ) (hΛ : 0 < Λ) :
     Summable (fun k : ℕ => posPart (Λ - D.eig k) ^ σ) ∧
@@ -453,15 +484,16 @@ theorem thm_1_3_perimeter
 
 /-- **Theorem 1.4 (Pólya's bound for sums of Dirichlet eigenvalues)**.
 Assumes `d ≥ 2`, non-empty finite-volume open set `O ⊂ ℝ^d` (`0 < |O| < ∞`), `n ≥ 1`, classical
-Dirichlet spectral data `D`, Riesz rearrangement `hRiesz`, modified Bessel data `B`, and classical
-low-eigenvalue inputs `L` (Faber–Krahn, Krahn–Szegő, Watson Bessel-`J` bounds, Luttinger heat
-trace, and 40 rounded-down disc eigenvalue lower bounds).
+Dirichlet spectral data `D`, Yukawa/Riesz rearrangement data `Y`, modified Bessel data `B`, and
+classical low-eigenvalue inputs `L` (Faber–Krahn and Krahn–Szegő on bounded open sets, Watson
+Bessel-`J` bounds, Luttinger heat trace on smooth bounded open sets in `ℝ²`, and 40 rounded-down
+disc eigenvalue lower bounds).
 Concludes `∑_{k=1}^n λ_k ≥ ∑_{k=1}^n P_k`. -/
 theorem thm_1_4_dirichlet_sums
     (d : ℕ) (hd : 2 ≤ d)
     (O : Set (Euc d)) (hO : IsFiniteVolOpen O)
     (D : DirichletSpectrumData d O)
-    (hRiesz : RieszResolventRearrangement d)
+    (Y : YukawaRieszData d)
     (B : ModifiedBesselData)
     (L : LowEigenvalueClassicalData)
     (n : ℕ) (hn : 1 ≤ n) :
@@ -470,8 +502,8 @@ theorem thm_1_4_dirichlet_sums
   sorry
 
 /-- **Theorem 1.5 (Pólya's bound for sums of Neumann min-max numbers, eqs. (1.7) and (1.8))**.
-Assumes `d ≥ 2`, classical De Giorgi perimeter data `P`, Riesz rearrangement `hRiesz`, and
-modified Bessel data `B`. Concludes that there exists `c_d > 0` (quantified after `d, P, hRiesz, B`,
+Assumes `d ≥ 2`, classical De Giorgi perimeter data `P`, Yukawa/Riesz rearrangement data `Y`, and
+modified Bessel data `B`. Concludes that there exists `c_d > 0` (quantified after `d, P, Y, B`,
 independent of `O, N, n`) such that for every non-empty finite-volume open set `O ⊂ ℝ^d`
 (`0 < |O| < ∞`) and every abstract Neumann data `N`:
 - (1.7): for all `n ≥ 1`, `∑_{k=1}^n μ_k ≤ (d/(d+2)) n P_n - c_d |O|^{-2/d} n^{1+1/d}`,
@@ -480,7 +512,7 @@ independent of `O, N, n`) such that for every non-empty finite-volume open set `
 theorem thm_1_5_neumann_sums
     (d : ℕ) (hd : 2 ≤ d)
     (P : DeGiorgiPerimeterData d hd)
-    (hRiesz : RieszResolventRearrangement d)
+    (Y : YukawaRieszData d)
     (B : ModifiedBesselData) :
     ∃ c_d : ℝ, 0 < c_d ∧
       ∀ (O : Set (Euc d)), IsFiniteVolOpen O →
@@ -495,8 +527,8 @@ theorem thm_1_5_neumann_sums
   sorry
 
 /-- **Corollary 1.6 (Infinitely many eigenvalues satisfy Pólya's bound)**.
-Assumes `d ≥ 2`, classical De Giorgi perimeter data `P`, Riesz rearrangement `hRiesz`, and
-modified Bessel data `B`. Concludes that there exists `c > 0` (quantified after `d, P, hRiesz, B`,
+Assumes `d ≥ 2`, classical De Giorgi perimeter data `P`, Yukawa/Riesz rearrangement data `Y`, and
+modified Bessel data `B`. Concludes that there exists `c > 0` (quantified after `d, P, Y, B`,
 independent of `O, D, N`) such that for every non-empty finite-volume open set `O ⊂ ℝ^d`
 (`0 < |O| < ∞`), every Dirichlet data `D`, and every abstract Neumann data `N`:
 - `λ_k ≥ P_k + c |O|^{-2/d} k^{1/d}` for infinitely many `k` (`k+1` in 0-indexed `D.eig k`),
@@ -504,7 +536,7 @@ independent of `O, D, N`) such that for every non-empty finite-volume open set `
 theorem cor_1_6_infinite
     (d : ℕ) (hd : 2 ≤ d)
     (P : DeGiorgiPerimeterData d hd)
-    (hRiesz : RieszResolventRearrangement d)
+    (Y : YukawaRieszData d)
     (B : ModifiedBesselData) :
     ∃ c : ℝ, 0 < c ∧
       ∀ (O : Set (Euc d)), IsFiniteVolOpen O →

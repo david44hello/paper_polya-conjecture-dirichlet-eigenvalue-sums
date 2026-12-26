@@ -4,6 +4,7 @@ module
 public import PolyaSums.Defs.Basic
 public import PolyaSums.Proofs.ElemCalculus
 public import PolyaSums.Proofs.IntegralW
+public import PolyaSums.Proofs.NeumannSpectral
 public import Mathlib.Analysis.Calculus.BumpFunction.Basic
 public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 public import Mathlib.Analysis.Calculus.ParametricIntegral
@@ -1254,24 +1255,15 @@ private lemma double_ball_overlap_eq_F_neumann {d : ℕ} (hd : 2 ≤ d)
 Berezin–Lieb variational principle on the eigenbasis of `A_r` (`0 ≤ A_r ≤ 1`).
 Taking `c₁ = 2, c₂ = -1` gives Proposition 2.2 (`δ = 1 - (1 - A_r)² = 2 A_r - A_r²`) and the
 trial-operator bound of Lemma 5.6. -/
-theorem neumann_variational_poly {d : ℕ} {O : Set (Euc d)} (N : NeumannRieszData d O)
+theorem neumann_variational_poly {d : ℕ} {O : Set (Euc d)} (hO : IsFiniteVolOpen O)
+    (N : NeumannRieszData d O)
     (Λ r c₁ c₂ : ℝ) (hΛ : 0 < Λ) (hr : 0 < r)
     (hpoly : ∀ t : ℝ, 0 ≤ t → t ≤ 1 → 0 ≤ c₁ * t + c₂ * t ^ 2 ∧ c₁ * t + c₂ * t ^ 2 ≤ 1) :
     ENNReal.ofReal
       (c₁ * (∫ p in Metric.ball (0 : Euc d) r, (Λ - ‖p‖ ^ 2) * (overlapP O p p).re) +
        c₂ * (∫ p in Metric.ball (0 : Euc d) r, ∫ q in Metric.ball (0 : Euc d) r,
-         (Λ - inner ℝ p q) * ‖overlapP O p q‖ ^ 2)) ≤ N.rieszTrace 1 Λ := by
-  obtain ⟨α, q, hα, hsum1, hsum2, hvar⟩ := N.berezin_lieb_var Λ r hΛ hr
-  have hcomb : HasSum (fun j : ℕ => (c₁ * α j + c₂ * (α j) ^ 2) * q j)
-      (c₁ * (∫ p in Metric.ball (0 : Euc d) r, (Λ - ‖p‖ ^ 2) * (overlapP O p p).re) +
-       c₂ * (∫ p in Metric.ball (0 : Euc d) r, ∫ q' in Metric.ball (0 : Euc d) r,
-         (Λ - inner ℝ p q') * ‖overlapP O p q'‖ ^ 2)) := by
-    have h1 := hsum1.mul_left c₁
-    have h2 := hsum2.mul_left c₂
-    exact (h1.add h2).congr_fun (fun j => by ring)
-  rw [← hcomb.tsum_eq]
-  exact hvar (fun j => c₁ * α j + c₂ * (α j) ^ 2)
-    (fun j => hpoly (α j) (hα j).1 (hα j).2) hcomb.summable
+         (Λ - inner ℝ p q) * ‖overlapP O p q‖ ^ 2)) ≤ N.rieszTrace 1 Λ :=
+  neumann_variational_poly_of_spectral hO N Λ r c₁ c₂ hΛ hr hpoly
 
 /-- **Proposition 2.2**: Trial operator `δ = 1 - (1 - A)² = 2A - A²` bound (eq. (2.6)). -/
 theorem prop_2_2_neumann
@@ -1285,7 +1277,7 @@ theorem prop_2_2_neumann
           ∫ q in Metric.ball (0 : Euc d) (Real.sqrt Λ),
             (Λ - inner ℝ p q) * ‖overlapP O p q‖ ^ 2)) ≤
       N.rieszTrace 1 Λ := by
-  have hpoly := neumann_variational_poly N Λ (Real.sqrt Λ) 2 (-1) hΛ (Real.sqrt_pos.mpr hΛ)
+  have hpoly := neumann_variational_poly hO N Λ (Real.sqrt Λ) 2 (-1) hΛ (Real.sqrt_pos.mpr hΛ)
     (fun t ht0 ht1 => ⟨by nlinarith, by nlinarith [sq_nonneg (1 - t)]⟩)
   have hweyl := weyl_ball_integral d (by omega) O hO Λ hΛ
   have heq :

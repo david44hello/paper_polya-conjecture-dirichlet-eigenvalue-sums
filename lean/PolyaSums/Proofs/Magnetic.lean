@@ -354,7 +354,7 @@ private lemma magnetic_sigma_one {c₂ : ℝ} (hc₂ : 0 < c₂)
         simp [posPart, max_eq_right (sub_nonpos.mpr hge)]
     set Δ_lhs : ℝ := (B * vol O / (2 * Real.pi)) * S - ∑ k ∈ I, (Λ - M.eig k)
     obtain ⟨inPart, outPart, hparts_nn, hparts_tri, hin_bd, hout_bd⟩ :=
-      magnetic_landau_splitting hO M N I
+      magnetic_landau_splitting hO hB M N I
     -- Step 1: For every cutoff `M_cut ≥ N`, bound `Δ_lhs` from below by the finite double sum
     have hΔ_cutoff : ∀ M_cut : ℕ, N ≤ M_cut →
         (B / (2 * Real.pi)) * (2 * Real.pi) ^ (-(2 : ℝ)) *
@@ -509,7 +509,7 @@ private lemma magnetic_sigma_one {c₂ : ℝ} (hc₂ : 0 < c₂)
                 (a n * b m / (a n + b m)) * landauTransW B n m K)) := by
         have hint_nm : ∀ n m : ℕ, Integrable (fun K : Euc 2 =>
             (a n * b m / (a n + b m)) * (‖hatInd O K‖ ^ 2 * landauTransW B n m K)) := fun n m =>
-          (M.landau_weyl_plancherel n m).1.const_mul _
+          (M.landau_weyl_plancherel_indicator hO hB n m).1.const_mul _
         have hstep1 : (∑ n ∈ Finset.range N, ∑ m ∈ Finset.Ico N M_cut,
               (a n * b m / (a n + b m)) * magHsSq M n m) =
             (B / (2 * Real.pi)) * (2 * Real.pi) ^ (-(2 : ℝ)) *
@@ -523,7 +523,7 @@ private lemma magnetic_sigma_one {c₂ : ℝ} (hc₂ : 0 < c₂)
           intro m _
           rw [show magHsSq M n m = (B / (2 * Real.pi)) * (2 * Real.pi) ^ (-(2 : ℝ)) *
               ∫ K : Euc 2, ‖hatInd O K‖ ^ 2 * landauTransW B n m K from
-            (M.landau_weyl_plancherel n m).2.tsum_eq, integral_const_mul]
+            (M.landau_weyl_plancherel_indicator hO hB n m).2.tsum_eq, integral_const_mul]
           ring
         rw [hstep1]
         congr 1
@@ -581,7 +581,7 @@ private lemma magnetic_sigma_one {c₂ : ℝ} (hc₂ : 0 < c₂)
         apply Finset.sum_congr rfl; intro m _; ring
       rw [heq]
       exact integrable_finsetSum _ fun n _ =>
-        integrable_finsetSum _ fun m _ => (M.landau_weyl_plancherel n m).1.const_mul _
+        integrable_finsetSum _ fun m _ => (M.landau_weyl_plancherel_indicator hO hB n m).1.const_mul _
     have hG_mono : Monotone (fun k K => ENNReal.ofReal (G k K)) := by
       intro k₁ k₂ hk K
       apply ENNReal.ofReal_le_ofReal

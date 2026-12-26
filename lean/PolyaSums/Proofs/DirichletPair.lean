@@ -680,7 +680,7 @@ private lemma plancherel_L1_L2 {d : ℕ} {g : Euc d → ℂ}
 
 /-- Plancherel identity for `g ∈ L²(ℝ^d)` supported on a finite-volume open set `O`:
 `∫_p |⟨u_p, g⟩|² dp = ∫_x |g(x)|² dx`. -/
-private lemma plancherel_L2_support_O {d : ℕ} {O : Set (Euc d)} (hO : IsFiniteVolOpen O)
+theorem plancherel_L2_support_O {d : ℕ} {O : Set (Euc d)} (hO : IsFiniteVolOpen O)
     {g : Euc d → ℂ} (hg : MemLp g 2 volume) (hsupp : ∀ x, x ∉ O → g x = 0) :
     Integrable (fun p : Euc d => ‖∫ x : Euc d, star (planeWave O p x) * g x‖ ^ 2) ∧
     (∫ p : Euc d, ‖∫ x : Euc d, star (planeWave O p x) * g x‖ ^ 2) =

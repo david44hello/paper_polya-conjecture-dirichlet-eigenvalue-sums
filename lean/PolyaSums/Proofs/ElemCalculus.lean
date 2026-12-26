@@ -1201,10 +1201,8 @@ theorem cor_1_7_of_dirichlet_sums
       (∀ n : ℕ,
         (∑ k ∈ Finset.range n, f (eig k)) ≤
           (∑ k ∈ Finset.range n, f (polyaNum O ((k + 1 : ℕ) : ℝ)))) ∧
-      (Summable (fun k : ℕ => f (polyaNum O ((k + 1 : ℕ) : ℝ))) →
-        Summable (fun k : ℕ => f (eig k)) ∧
-        (∑' k : ℕ, f (eig k)) ≤
-          (∑' k : ℕ, f (polyaNum O ((k + 1 : ℕ) : ℝ))))) ∧
+      (∑' k : ℕ, ENNReal.ofReal (f (eig k))) ≤
+        (∑' k : ℕ, ENNReal.ofReal (f (polyaNum O ((k + 1 : ℕ) : ℝ))))) ∧
     (∀ (σ Λ : ℝ), 1 ≤ σ → 0 < Λ →
       Summable (fun k : ℕ => posPart (Λ - eig k) ^ σ) ∧
       Summable (fun k : ℕ => posPart (Λ - polyaNum O ((k + 1 : ℕ) : ℝ)) ^ σ) ∧
@@ -1226,7 +1224,7 @@ theorem cor_1_7_of_dirichlet_sums
     · subst h
       simp
     · exact hsums n h
-  have part1 : ∀ (f : ℝ → ℝ),
+  have part1_real : ∀ (f : ℝ → ℝ),
       ConvexOn ℝ (Set.Ioi 0) f →
       AntitoneOn f (Set.Ioi 0) →
       (∀ x : ℝ, 0 < x → 0 ≤ f x) →
@@ -1246,6 +1244,28 @@ theorem cor_1_7_of_dirichlet_sums
       (h1 n).trans (hS.sum_le_tsum (Finset.range n) fun k _ => hnn _ (hP k))
     exact ⟨summable_of_sum_range_le (fun k => hnn _ (heig_pos k)) h2,
       Real.tsum_le_of_sum_range_le (fun k => hnn _ (heig_pos k)) h2⟩
+  have part1 : ∀ (f : ℝ → ℝ),
+      ConvexOn ℝ (Set.Ioi 0) f →
+      AntitoneOn f (Set.Ioi 0) →
+      (∀ x : ℝ, 0 < x → 0 ≤ f x) →
+      (∀ n : ℕ,
+        (∑ k ∈ Finset.range n, f (eig k)) ≤
+          (∑ k ∈ Finset.range n, f (polyaNum O ((k + 1 : ℕ) : ℝ)))) ∧
+      (∑' k : ℕ, ENNReal.ofReal (f (eig k))) ≤
+        (∑' k : ℕ, ENNReal.ofReal (f (polyaNum O ((k + 1 : ℕ) : ℝ)))) := by
+    intro f hf hanti hnn
+    have h1 := (part1_real f hf hanti hnn).1
+    refine ⟨h1, ?_⟩
+    rw [ENNReal.tsum_eq_iSup_nat]
+    refine iSup_le fun n => ?_
+    rw [← ENNReal.ofReal_sum_of_nonneg (fun k _ => hnn _ (heig_pos k))]
+    calc ENNReal.ofReal (∑ k ∈ Finset.range n, f (eig k))
+        ≤ ENNReal.ofReal (∑ k ∈ Finset.range n, f (polyaNum O ((k + 1 : ℕ) : ℝ))) :=
+            ENNReal.ofReal_le_ofReal (h1 n)
+      _ = ∑ k ∈ Finset.range n, ENNReal.ofReal (f (polyaNum O ((k + 1 : ℕ) : ℝ))) :=
+            ENNReal.ofReal_sum_of_nonneg (fun k _ => hnn _ (hP k))
+      _ ≤ ∑' k : ℕ, ENNReal.ofReal (f (polyaNum O ((k + 1 : ℕ) : ℝ))) :=
+            ENNReal.sum_le_tsum (Finset.range n)
   refine ⟨part1, ?_, ?_⟩
   · intro σ Λ hσ hΛ
     have hnn : ∀ x : ℝ, 0 ≤ posPart (Λ - x) ^ σ := fun x => Real.rpow_nonneg (posPart_nonneg' _) _
@@ -1256,7 +1276,7 @@ theorem cor_1_7_of_dirichlet_sums
       intro x _ y _ hxy
       refine Real.rpow_le_rpow (posPart_nonneg' _) ?_ (by linarith)
       exact max_le_max (by linarith) le_rfl
-    have h := (part1 _ (riesz_fun_convex hσ Λ) hanti fun x _ => hnn x).2 hS
+    have h := (part1_real _ (riesz_fun_convex hσ Λ) hanti fun x _ => hnn x).2 hS
     exact ⟨h.1, hS, h.2, Real.tsum_le_of_sum_range_le (fun k => hnn _) hb⟩
   · intro s hs
     obtain ⟨hd0, hx, hx1, hr⟩ := exp_facts hd
@@ -1287,7 +1307,7 @@ theorem cor_1_7_of_dirichlet_sums
     have hanti : AntitoneOn (fun t : ℝ => t ^ (-s)) (Set.Ioi 0) := by
       intro x hx _ _ hxy
       exact Real.rpow_le_rpow_of_nonpos hx hxy (by linarith)
-    have h := (part1 _ (neg_rpow_convex hs0.le) hanti
+    have h := (part1_real _ (neg_rpow_convex hs0.le) hanti
       fun x hx => Real.rpow_nonneg hx.le _).2 hS
     refine ⟨h.1, h.2.trans (le_of_eq ?_)⟩
     simp only [e]
@@ -1505,6 +1525,86 @@ theorem cor_1_6_neumann_of_bound
       c_d * vol O ^ (-(2 : ℝ) / (d : ℝ)) * ((n : ℝ) * (n : ℝ) ^ (1 / (d : ℝ))) := by ring
   rw [e2, ← e]
   linarith
+
+/-- First inequality of Lemma 5.1, derived from Lieb–Loss Thm. 6.23 (Yukawa kernel) and
+Thm. 3.7 (Riesz symmetric-decreasing rearrangement). -/
+theorem YukawaRieszData.resolvent_rearrangement {d : ℕ} (hd : 1 ≤ d) (Y : YukawaRieszData d) :
+    RieszResolventRearrangement d := by
+  intro O hO m hm
+  have hR_pos : 0 < equivRadius O := equivRadius_pos hd hO
+  have hB_fvo : IsFiniteVolOpen (Metric.ball (0 : Euc d) (equivRadius O)) :=
+    ⟨Metric.isOpen_ball, Metric.measure_ball_pos volume 0 hR_pos,
+      MeasureTheory.measure_ball_lt_top⟩
+  rw [Y.yukawa_plancherel m hm O hO, Y.yukawa_plancherel m hm _ hB_fvo]
+  exact Y.riesz_rearrangement (Y.yukawaKernel m) (Y.yukawa_integrable m hm)
+    (Y.yukawa_nonneg m hm) (Y.yukawa_radial_antitone m hm) O hO
+
+/-- First equality of eq. (5.4): min-max Legendre duality
+`∑_{k=1}^n μ_k + Tr(μ_n - H)_+ = n μ_n` (for `n ≥ 1`, `μ_n > 0`), proved directly from
+`NeumannRieszData.rieszTrace_eq_tsum` and monotonicity `mu_mono`. -/
+theorem NeumannRieszData.minmax_duality {d : ℕ} {O : Set (Euc d)}
+    (N : NeumannRieszData d O) (n : ℕ) (hn : 1 ≤ n) (hmu : 0 < N.mu (n - 1)) :
+    ENNReal.ofReal (∑ k ∈ Finset.range n, N.mu k) + N.rieszTrace 1 (N.mu (n - 1)) =
+      ENNReal.ofReal ((n : ℝ) * N.mu (n - 1)) := by
+  rw [N.rieszTrace_eq_tsum 1 (N.mu (n - 1)) le_rfl hmu]
+  have htail : ∀ k : ℕ, k ∉ Finset.range n →
+      ENNReal.ofReal (posPart (N.mu (n - 1) - N.mu k) ^ (1 : ℝ)) = 0 := by
+    intro k hk
+    have hge : n - 1 ≤ k := by rw [Finset.mem_range] at hk; omega
+    have hle : N.mu (n - 1) ≤ N.mu k := N.mu_mono hge
+    rw [Real.rpow_one, posPart_of_nonpos (by linarith), ENNReal.ofReal_zero]
+  rw [tsum_eq_sum htail]
+  have hsum : (∑ k ∈ Finset.range n, ENNReal.ofReal (posPart (N.mu (n - 1) - N.mu k) ^ (1 : ℝ))) =
+      ENNReal.ofReal (∑ k ∈ Finset.range n, (N.mu (n - 1) - N.mu k)) := by
+    rw [ENNReal.ofReal_sum_of_nonneg (fun k hk => by
+      have hle : N.mu k ≤ N.mu (n - 1) := N.mu_mono (by rw [Finset.mem_range] at hk; omega)
+      linarith)]
+    refine Finset.sum_congr rfl fun k hk => ?_
+    have hle : N.mu k ≤ N.mu (n - 1) := N.mu_mono (by rw [Finset.mem_range] at hk; omega)
+    rw [Real.rpow_one, posPart_of_nonneg (by linarith)]
+  rw [hsum, ← ENNReal.ofReal_add (Finset.sum_nonneg fun k _ => N.mu_nonneg k)
+    (Finset.sum_nonneg fun k hk => by
+      have hle : N.mu k ≤ N.mu (n - 1) := N.mu_mono (by rw [Finset.mem_range] at hk; omega)
+      linarith)]
+  congr 1
+  rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+  ring
+
+/-- Extended-real Aizenman–Lieb identity for `NeumannRieszData`, proved from
+`rieszTrace_eq_tsum`, Tonelli (`lintegral_tsum`), and `aizenman_lieb_pointwise`. -/
+theorem NeumannRieszData.rieszTrace_aizenmanLieb {d : ℕ} {O : Set (Euc d)}
+    (N : NeumannRieszData d O) (σ Λ : ℝ) (hσ : 1 < σ) (hΛ : 0 < Λ) :
+    N.rieszTrace σ Λ =
+      ENNReal.ofReal (σ * (σ - 1)) *
+        ∫⁻ μ in Set.Ioo (0 : ℝ) Λ,
+          ENNReal.ofReal ((Λ - μ) ^ (σ - 2)) * N.rieszTrace 1 μ := by
+  rw [N.rieszTrace_eq_tsum σ Λ hσ.le hΛ]
+  have hcongr : ∫⁻ μ in Set.Ioo (0 : ℝ) Λ,
+        ENNReal.ofReal ((Λ - μ) ^ (σ - 2)) * N.rieszTrace 1 μ =
+      ∫⁻ μ in Set.Ioo (0 : ℝ) Λ,
+        ∑' k : ℕ, ENNReal.ofReal ((Λ - μ) ^ (σ - 2) * posPart (μ - N.mu k)) := by
+    refine setLIntegral_congr_fun measurableSet_Ioo fun μ hμ => ?_
+    rw [N.rieszTrace_eq_tsum 1 μ le_rfl hμ.1, ← ENNReal.tsum_mul_left]
+    refine tsum_congr fun k => ?_
+    rw [Real.rpow_one, ← ENNReal.ofReal_mul (Real.rpow_nonneg (by linarith [hμ.2]) _)]
+  have hmeas : ∀ k : ℕ, Measurable (fun μ : ℝ =>
+      ENNReal.ofReal ((Λ - μ) ^ (σ - 2) * posPart (μ - N.mu k))) := fun k =>
+    ENNReal.measurable_ofReal.comp
+      (((measurable_const.sub measurable_id).pow_const (σ - 2)).mul
+        ((measurable_id.sub measurable_const).max measurable_const))
+  rw [hcongr, lintegral_tsum (fun k => (hmeas k).aemeasurable), ← ENNReal.tsum_mul_left]
+  refine tsum_congr fun k => ?_
+  have hpt := aizenman_lieb_pointwise hσ hΛ (N.mu_nonneg k)
+  have hint : IntervalIntegrable (fun μ : ℝ => (Λ - μ) ^ (σ - 2) * posPart (μ - N.mu k)) volume 0 Λ :=
+    al_integrable' hσ Λ ((continuous_id.sub continuous_const).max continuous_const).continuousOn
+  have hint_Ioo : IntegrableOn (fun μ : ℝ => (Λ - μ) ^ (σ - 2) * posPart (μ - N.mu k)) (Set.Ioo 0 Λ) volume := by
+    rw [intervalIntegrable_iff_integrableOn_Ioo_of_le hΛ.le] at hint
+    exact hint
+  have hnn : ∀ μ ∈ Set.Ioo (0 : ℝ) Λ, 0 ≤ (Λ - μ) ^ (σ - 2) * posPart (μ - N.mu k) := fun μ hμ =>
+    mul_nonneg (Real.rpow_nonneg (by linarith [hμ.2]) _) (le_max_right _ _)
+  rw [← ofReal_integral_eq_lintegral_ofReal hint_Ioo (ae_restrict_of_forall_mem measurableSet_Ioo hnn),
+    ← ENNReal.ofReal_mul (by nlinarith : 0 ≤ σ * (σ - 1)),
+    ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hΛ.le, ← hpt]
 
 end PolyaSums
 

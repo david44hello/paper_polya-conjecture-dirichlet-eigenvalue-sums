@@ -4,6 +4,7 @@ module
 public import PolyaSums.Defs.Basic
 public import PolyaSums.Proofs.ElemCalculus
 public import PolyaSums.Proofs.DirichletPair
+public import PolyaSums.Proofs.Exhaustion
 public import Mathlib.Analysis.Real.Pi.Bounds
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
@@ -507,7 +508,7 @@ theorem lem_5_4_first_d
   have hgam_eq : Real.Gamma ((d : ℝ) / 2 + 1) ^ (4 / (d : ℝ)) = Real.Gamma (ν + 1) ^ (2 / ν) := by
     congr 1; dsimp [ν]; ring
   rcases eq_or_ne k 0 with rfl | hk_ne
-  · have hfk := L.faber_krahn d hd O hO D
+  · have hfk := faber_krahn_general L d hd O hO D
     have hrad := equivRadius_sq_mul_polyaNum hd hO (by norm_num : (0 : ℝ) ≤ ((0 + 1 : ℕ) : ℝ))
     have hP1 : (equivRadius O) ^ 2 * polyaNum O ((0 + 1 : ℕ) : ℝ) ≤ Gν := by
       rw [hrad, hgam_eq]
@@ -523,7 +524,7 @@ theorem lem_5_4_first_d
       exact le_trans hP1 hG_le_j2
     exact le_trans h1 hfk
   · have hk_ge1 : 1 ≤ k := Nat.pos_of_ne_zero hk_ne
-    have hks := L.krahn_szego d hd O hO D
+    have hks := krahn_szego_general L d hd O hO D
     have hmono : D.eig 1 ≤ D.eig k := D.eig_mono hk_ge1
     have hrad := equivRadius_sq_mul_polyaNum hd hO (Nat.cast_nonneg (k + 1))
     have hk1_le : ((k + 1 : ℕ) : ℝ) ≤ (d : ℝ) := by exact_mod_cast hk
@@ -791,7 +792,30 @@ private lemma lem_5_5_d2_row
         ∑ k ∈ Finset.range n, D.eig k := by
       field_simp [ne_of_gt Real.pi_pos, ne_of_gt hvol_pos]
     linarith
-  obtain ⟨hs_O, hs_D, hlutt⟩ := L.luttinger_heat_trace O hO D (t : ℝ) ht_r
+  have hs_D : Summable (fun k : ℕ => Real.exp (-(t : ℝ) * L.unitDiscEigs.eig k)) := by
+    have hr_pos : 0 < Real.exp (-(2 * (t : ℝ))) := Real.exp_pos _
+    have hr_lt1 : Real.exp (-(2 * (t : ℝ))) < 1 := Real.exp_lt_one_iff.mpr (by linarith)
+    refine Summable.of_nonneg_of_le (fun _ => (Real.exp_pos _).le) (fun k => ?_)
+      ((summable_geometric_of_lt_one hr_pos.le hr_lt1).mul_left (Real.exp (-(2 * (t : ℝ)))))
+    have hly := unitDisc_li_yau hRiesz B L k
+    rw [← Real.exp_nat_mul, ← Real.exp_add]
+    exact Real.exp_le_exp.mpr (by push_cast at hly ⊢; nlinarith)
+  have hlutt_enn := luttinger_heat_trace_general L O hO D (t : ℝ) ht_r
+  have hpart_le_D : ∀ N : ℕ,
+      (∑ k ∈ Finset.range N, Real.exp (-(t : ℝ) * (vol O / Real.pi) * D.eig k)) ≤
+        ∑' k : ℕ, Real.exp (-(t : ℝ) * L.unitDiscEigs.eig k) := by
+    intro N
+    have h1 : ENNReal.ofReal (∑ k ∈ Finset.range N, Real.exp (-(t : ℝ) * (vol O / Real.pi) * D.eig k)) ≤
+        ENNReal.ofReal (∑' k : ℕ, Real.exp (-(t : ℝ) * L.unitDiscEigs.eig k)) := by
+      rw [ENNReal.ofReal_sum_of_nonneg (fun _ _ => (Real.exp_pos _).le),
+          ENNReal.ofReal_tsum_of_nonneg (fun _ => (Real.exp_pos _).le) hs_D]
+      exact (ENNReal.sum_le_tsum (Finset.range N)).trans hlutt_enn
+    exact (ENNReal.ofReal_le_ofReal_iff (tsum_nonneg fun _ => (Real.exp_pos _).le)).mp h1
+  have hs_O : Summable (fun k : ℕ => Real.exp (-(t : ℝ) * (vol O / Real.pi) * D.eig k)) :=
+    summable_of_sum_range_le (fun _ => (Real.exp_pos _).le) hpart_le_D
+  have hlutt : (∑' k : ℕ, Real.exp (-(t : ℝ) * (vol O / Real.pi) * D.eig k)) ≤
+      ∑' k : ℕ, Real.exp (-(t : ℝ) * L.unitDiscEigs.eig k) :=
+    hs_O.tsum_le_of_sum_range_le hpart_le_D
   have heigs_nn : ∀ j : Fin 22, 0 ≤ eigs22Q j := by
     intro j; fin_cases j <;> norm_num [eigs22Q]
   have hZ_ub : (∑' k : ℕ, Real.exp (-(t : ℝ) * L.unitDiscEigs.eig k)) ≤
@@ -1111,11 +1135,11 @@ theorem lem_5_5_small_n
         nlinarith
       exact le_of_pow_le_pow_left₀ (by norm_num) (sq_nonneg _) hcube
     have hfk : (1.68 : ℝ) * polyaNum O 1 ≤ D.eig 0 := by
-      have h := L.faber_krahn 3 (by omega) O hO D
+      have h := faber_krahn_general L 3 (by omega) O hO D
       rw [hj3] at h; exact le_trans hratio h
     have hks : ∀ k : ℕ, 1 ≤ k → (1.68 : ℝ) * (2 : ℝ) ^ (2 / (3 : ℝ)) * polyaNum O 1 ≤ D.eig k := by
       intro k hk
-      have h := le_trans (L.krahn_szego 3 (by omega) O hO D) (D.eig_mono hk)
+      have h := le_trans (krahn_szego_general L 3 (by omega) O hO D) (D.eig_mono hk)
       rw [hj3] at h
       have hmul := mul_le_mul_of_nonneg_left hratio (by positivity : 0 ≤ (2 : ℝ) ^ (2 / (3 : ℝ)))
       have hrew : (2 : ℝ) ^ (2 / (3 : ℝ)) * (Real.pi ^ 2 / (equivRadius O) ^ 2) =

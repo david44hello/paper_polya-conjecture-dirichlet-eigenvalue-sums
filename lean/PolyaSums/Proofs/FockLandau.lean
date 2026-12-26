@@ -4,6 +4,7 @@ module
 public import PolyaSums.Defs.Basic
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 public import Mathlib.Topology.Algebra.InfiniteSum.Order
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
@@ -1032,10 +1033,394 @@ private lemma magEntryC_inner {O : Set (Euc 2)} (hO : IsFiniteVolOpen O)
   dsimp [magEntryC]
   exact (map_sub (starRingEnd ℂ) _ _).symm
 
+/-- Continuity of the complex Fock displacement matrix element `fockDispC B n m`. -/
+lemma fockDispC_continuous (B : ℝ) (n m : ℕ) : Continuous (fockDispC B n m) := by
+  unfold fockDispC
+  have hα : Continuous (fun K : Euc 2 =>
+      ((K 0 : ℂ) + Complex.I * (K 1 : ℂ)) / (Real.sqrt (2 * B) : ℂ)) :=
+    ((Complex.continuous_ofReal.comp (PiLp.continuous_apply 2 (fun _ : Fin 2 => ℝ) 0)).add
+      (continuous_const.mul
+        (Complex.continuous_ofReal.comp (PiLp.continuous_apply 2 (fun _ : Fin 2 => ℝ) 1)))).div_const _
+  refine Continuous.mul ?_ (continuous_finsetSum _ fun j _ => ?_)
+  · exact (Complex.continuous_ofReal.comp
+      (Real.continuous_exp.comp
+        ((((continuous_norm : Continuous fun K : Euc 2 => ‖K‖).pow 2).neg).div_const (4 * B)))).mul
+      continuous_const
+  · exact ((hα.pow (m - j)).mul (((continuous_star.comp hα).neg).pow (n - j))).div_const _
+
+/-- Exact squared modulus `‖fockDispC B n m K‖² = landauTransW B n m K` for `B > 0`. -/
+lemma fockDispC_norm_sq {B : ℝ} (hB : 0 < B) (n m : ℕ) (K : Euc 2) :
+    ‖fockDispC B n m K‖ ^ 2 = landauTransW B n m K := by
+  set sB : ℝ := Real.sqrt (2 * B)
+  have hsB_pos : 0 < sB := Real.sqrt_pos.mpr (by linarith)
+  set r : ℝ := ‖K‖ / sB
+  have hr_nn : 0 ≤ r := div_nonneg (norm_nonneg K) hsB_pos.le
+  set z : ℂ := (K 0 : ℂ) + Complex.I * (K 1 : ℂ)
+  set α : ℂ := z / (sB : ℂ)
+  have hz_norm : ‖z‖ = ‖K‖ := by
+    have hsq : ‖z‖ ^ 2 = ‖K‖ ^ 2 := by
+      have hz2 : ‖z‖ ^ 2 = (K 0) ^ 2 + (K 1) ^ 2 := by
+        rw [Complex.sq_norm, Complex.normSq_apply]
+        simp [z, sq]
+      have hK2 : ‖K‖ ^ 2 = (K 0) ^ 2 + (K 1) ^ 2 := by
+        rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]
+        simp [Real.norm_eq_abs, sq_abs]
+      linarith
+    have := sq_eq_sq₀ (norm_nonneg z) (norm_nonneg K)
+    exact this.mp hsq
+  have hα_norm : ‖α‖ = r := by
+    dsimp [α, r]
+    rw [norm_div, hz_norm, Complex.norm_real, Real.norm_of_nonneg hsB_pos.le]
+  have hunit : ∃ u : ℂ, ‖u‖ = 1 ∧ u * star u = 1 ∧ α = (r : ℂ) * u ∧ star α = (r : ℂ) * star u := by
+    by_cases hr0 : r = 0
+    · refine ⟨1, by simp, by simp, ?_, ?_⟩
+      · have hα0 : α = 0 := norm_eq_zero.mp (hα_norm.trans hr0)
+        simp [hα0, hr0]
+      · have hα0 : α = 0 := norm_eq_zero.mp (hα_norm.trans hr0)
+        simp [hα0, hr0]
+    · have hr_pos : 0 < r := lt_of_le_of_ne hr_nn (Ne.symm hr0)
+      have hrC : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hr0
+      refine ⟨α / (r : ℂ), ?_, ?_, ?_, ?_⟩
+      · rw [norm_div, hα_norm, Complex.norm_real, Real.norm_of_nonneg hr_pos.le, div_self hr0]
+      · have hnorm1 : ‖α / (r : ℂ)‖ = 1 := by
+          rw [norm_div, hα_norm, Complex.norm_real, Real.norm_of_nonneg hr_pos.le, div_self hr0]
+        rw [Complex.star_def, Complex.mul_conj', hnorm1]; norm_num
+      · field_simp [hrC]
+      · simp only [Complex.star_def, map_div₀, Complex.conj_ofReal]
+        field_simp [hrC]
+  obtain ⟨u, hu_norm, hu_mul, hα_eq, hα_star⟩ := hunit
+  set phase : ℂ := if n ≤ m then u ^ (m - n) else (star u) ^ (n - m)
+  have hphase_norm : ‖phase‖ = 1 := by
+    dsimp [phase]
+    split_ifs <;> simp [hu_norm]
+  have hterm : ∀ j ∈ Finset.range (min n m + 1),
+      α ^ (m - j) * (-star α) ^ (n - j) =
+        phase * ((r ^ (m - j) * (-r) ^ (n - j) : ℝ) : ℂ) := by
+    intro j hj
+    have hj_le : j ≤ min n m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
+    have hjn : j ≤ n := le_trans hj_le (min_le_left n m)
+    have hjm : j ≤ m := le_trans hj_le (min_le_right n m)
+    have h1 : α ^ (m - j) * (-star α) ^ (n - j) =
+        (u ^ (m - j) * (star u) ^ (n - j)) * (((r : ℂ) ^ (m - j) * (-(r : ℂ)) ^ (n - j))) := by
+      rw [hα_star, hα_eq, mul_pow, show -((r : ℂ) * star u) = (-(r : ℂ)) * star u by ring, mul_pow]
+      ring
+    rw [h1]
+    have hcast : ((r : ℂ) ^ (m - j) * (-(r : ℂ)) ^ (n - j)) =
+        ((r ^ (m - j) * (-r) ^ (n - j) : ℝ) : ℂ) := by push_cast; ring
+    rw [hcast]
+    congr 1
+    dsimp [phase]
+    by_cases hnm : n ≤ m
+    · simp only [hnm, ↓reduceIte]
+      have hsub : m - j = (m - n) + (n - j) := by omega
+      have hu_mul' : u * (starRingEnd ℂ) u = 1 := by simpa only [Complex.star_def] using hu_mul
+      rw [hsub, pow_add, mul_assoc, ← mul_pow, hu_mul', one_pow, mul_one]
+    · simp only [hnm, ↓reduceIte]
+      have hsub : n - j = (n - m) + (m - j) := by omega
+      have hu_mul' : u * (starRingEnd ℂ) u = 1 := by simpa only [Complex.star_def] using hu_mul
+      rw [hsub, pow_add, mul_comm ((starRingEnd ℂ) u ^ (n - m)), ← mul_assoc, ← mul_pow, hu_mul',
+          one_pow, one_mul]
+  have hexp : -(‖K‖ ^ 2) / (4 * B) = -(r ^ 2) / 2 := by
+    dsimp [r, sB]
+    rw [div_pow, Real.sq_sqrt (by linarith : (0 : ℝ) ≤ 2 * B)]
+    field_simp [ne_of_gt hB]
+    ring
+  have hfock_eq : fockDispC B n m K = phase * (fockDisp n m r : ℂ) := by
+    unfold fockDispC fockDisp
+    change (Real.exp (-(‖K‖ ^ 2) / (4 * B)) *
+        Real.sqrt ((Nat.factorial n : ℝ) * (Nat.factorial m : ℝ)) : ℂ) *
+        (∑ j ∈ Finset.range (min n m + 1),
+          α ^ (m - j) * (-star α) ^ (n - j) /
+            (((Nat.factorial j : ℝ) * (Nat.factorial (n - j) : ℝ) *
+              (Nat.factorial (m - j) : ℝ) : ℝ) : ℂ)) =
+      phase * ((Real.exp (-(r ^ 2) / 2) *
+        Real.sqrt ((Nat.factorial n : ℝ) * (Nat.factorial m : ℝ)) *
+        ∑ j ∈ Finset.range (min n m + 1),
+          r ^ (m - j) * (-r) ^ (n - j) /
+            ((Nat.factorial j : ℝ) * (Nat.factorial (n - j) : ℝ) *
+              (Nat.factorial (m - j) : ℝ)) : ℝ) : ℂ)
+    rw [hexp]
+    have hsum : (∑ j ∈ Finset.range (min n m + 1),
+          α ^ (m - j) * (-star α) ^ (n - j) /
+            (((Nat.factorial j : ℝ) * (Nat.factorial (n - j) : ℝ) *
+              (Nat.factorial (m - j) : ℝ) : ℝ) : ℂ)) =
+        phase * ((∑ j ∈ Finset.range (min n m + 1),
+          r ^ (m - j) * (-r) ^ (n - j) /
+            ((Nat.factorial j : ℝ) * (Nat.factorial (n - j) : ℝ) *
+              (Nat.factorial (m - j) : ℝ)) : ℝ) : ℂ) := by
+      push_cast
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun j hj => ?_
+      rw [hterm j hj, mul_div_assoc]
+      push_cast; rfl
+    rw [hsum]
+    push_cast; ring
+  rw [hfock_eq, norm_mul, hphase_norm, one_mul, Complex.norm_real, Real.norm_eq_abs, sq_abs]
+  rfl
+
+/-- Bound `landauTransW B n m K ≤ 1` (from `landauTransW_sum_one`). -/
+lemma landauTransW_le_one (B : ℝ) (n m : ℕ) (K : Euc 2) :
+    landauTransW B n m K ≤ 1 := by
+  have hsum := landauTransW_sum_one B n K
+  have hle := hsum.summable.le_tsum m (fun k _ => landauTransW_nonneg B n k K)
+  rwa [hsum.tsum_eq] at hle
+
+/-- Two-level Weyl–Plancherel identity with scalar normalization `M.weylNormConst`, derived from
+Folland's Theorem 1.30 (`guidingWeyl_plancherel`), `fourier_plancherel_L2`, and
+`landau_fourier_factorization`. -/
+private lemma landau_weyl_plancherel_with_const {O : Set (Euc 2)} {B : ℝ} (hB : 0 < B)
+    (M : MagneticLandauData O B) (u : Euc 2 → ℂ) (hu_int : Integrable u volume)
+    (hu_L2 : MemLp u 2 volume) (n m : ℕ) :
+    Integrable (fun K : Euc 2 =>
+      ‖∫ x : Euc 2, Complex.exp (-Complex.I * (inner ℝ K x : ℂ)) * u x‖ ^ 2 *
+        landauTransW B n m K) ∧
+    HasSum (fun p : ℕ × ℕ =>
+      ‖∫ x : Euc 2, star (M.landauBasis n p.1 x) * u x * M.landauBasis m p.2 x‖ ^ 2)
+      (M.weylNormConst * (2 * Real.pi) ^ (-(2 : ℝ)) *
+        ∫ K : Euc 2,
+          ‖∫ x : Euc 2, Complex.exp (-Complex.I * (inner ℝ K x : ℂ)) * u x‖ ^ 2 *
+            landauTransW B n m K) := by
+  let hatU : Euc 2 → ℂ := fun K => ∫ x : Euc 2, Complex.exp (-Complex.I * (inner ℝ K x : ℂ)) * u x
+  have hhatU_L2 : MemLp hatU 2 volume := (M.fourier_plancherel_L2 u hu_int hu_L2).1
+  let f : Euc 2 → ℂ := fun K => hatU K * fockDispC B n m K
+  have hfc_le : ∀ K : Euc 2, ‖fockDispC B n m K‖ ≤ 1 := fun K => by
+    have hsq : ‖fockDispC B n m K‖ ^ 2 ≤ 1 ^ 2 := by
+      rw [fockDispC_norm_sq hB, one_pow]; exact landauTransW_le_one B n m K
+    exact le_of_sq_le_sq hsq zero_le_one
+  have hf_L2 : MemLp f 2 volume :=
+    hhatU_L2.norm.mono'
+      (hhatU_L2.aestronglyMeasurable.mul (fockDispC_continuous B n m).aestronglyMeasurable)
+      (Eventually.of_forall fun K => by
+        calc ‖f K‖ = ‖hatU K‖ * ‖fockDispC B n m K‖ := norm_mul _ _
+          _ ≤ ‖hatU K‖ * 1 := mul_le_mul_of_nonneg_left (hfc_le K) (norm_nonneg _)
+          _ = ‖hatU K‖ := mul_one _)
+  have hf_norm_sq : ∀ K : Euc 2, ‖f K‖ ^ 2 = ‖hatU K‖ ^ 2 * landauTransW B n m K := fun K => by
+    dsimp [f]; rw [norm_mul, mul_pow, fockDispC_norm_sq hB]
+  have hf_sq_int : Integrable (fun K : Euc 2 => ‖f K‖ ^ 2) volume := hf_L2.norm.integrable_sq
+  have hInt : Integrable (fun K : Euc 2 => ‖hatU K‖ ^ 2 * landauTransW B n m K) volume := by
+    simpa only [hf_norm_sq] using hf_sq_int
+  have hSum := M.guidingWeyl_plancherel f hf_L2
+  simp_rw [hf_norm_sq] at hSum
+  have hentry : ∀ p : ℕ × ℕ,
+      ((((2 * Real.pi) ^ (-(2 : ℝ)) : ℝ) : ℂ)) * ∫ K : Euc 2, f K * M.guidingWeyl p.1 p.2 K =
+        ∫ x : Euc 2, star (M.landauBasis n p.1 x) * u x * M.landauBasis m p.2 x := fun p =>
+    (M.landau_fourier_factorization u hu_int hu_L2 n m p.1 p.2).symm
+  simp_rw [hentry] at hSum
+  exact ⟨hInt, hSum⟩
+
+/-- Derivation of the normalization constant `M.weylNormConst = B / (2π)` (Section 6,
+`polya_sums.tex` after eq. (6.3)) by summing over `m` for `u = 1_O` and using
+`landauTransW_sum_one`, `landauBasis_complete`, `landau_local_density`, and
+`fourier_plancherel_L2`. -/
+theorem MagneticLandauData.weylNormConst_eq {O : Set (Euc 2)} (hO : IsFiniteVolOpen O)
+    {B : ℝ} (hB : 0 < B) (M : MagneticLandauData O B) :
+    M.weylNormConst = B / (2 * Real.pi) := by
+  let u : Euc 2 → ℂ := O.indicator (fun _ => (1 : ℂ))
+  have hu_int : Integrable u volume :=
+    (integrableOn_const (hs := hO.2.2.ne) (C := (1 : ℂ))).integrable_indicator hO.1.measurableSet
+  have hu_L2 : MemLp u 2 volume :=
+    memLp_indicator_const 2 hO.1.measurableSet.nullMeasurableSet (1 : ℂ) (Or.inr hO.2.2.ne)
+  have hhat : ∀ K : Euc 2,
+      (∫ x : Euc 2, Complex.exp (-Complex.I * (inner ℝ K x : ℂ)) * u x) = hatInd O K := fun K => by
+    have heq : (fun x : Euc 2 => Complex.exp (-Complex.I * (inner ℝ K x : ℂ)) * u x) =
+        O.indicator (fun x => Complex.exp (-Complex.I * (inner ℝ K x : ℂ))) := by
+      ext x; by_cases hx : x ∈ O <;> simp [u, hx]
+    rw [heq, integral_indicator hO.1.measurableSet]; rfl
+  have hentry : ∀ m : ℕ, ∀ p : ℕ × ℕ,
+      (∫ x : Euc 2, star (M.landauBasis 0 p.1 x) * u x * M.landauBasis m p.2 x) =
+        ∫ x in O, star (M.landauBasis 0 p.1 x) * M.landauBasis m p.2 x := fun m p => by
+    have heq : (fun x : Euc 2 => star (M.landauBasis 0 p.1 x) * u x * M.landauBasis m p.2 x) =
+        O.indicator (fun x => star (M.landauBasis 0 p.1 x) * M.landauBasis m p.2 x) := by
+      ext x; by_cases hx : x ∈ O <;> simp [u, hx]
+    rw [heq, integral_indicator hO.1.measurableSet]
+  -- Fourier Plancherel for `u = 1_O`
+  obtain ⟨hhat_L2, hplanch_u⟩ := M.fourier_plancherel_L2 u hu_int hu_L2
+  have hhat_sq_int : Integrable (fun K : Euc 2 => ‖hatInd O K‖ ^ 2) volume := by
+    simpa only [hhat] using hhat_L2.norm.integrable_sq
+  have hu_norm_int : (∫ x : Euc 2, ‖u x‖ ^ 2) = vol O := by
+    have heq : (fun x : Euc 2 => ‖u x‖ ^ 2) = O.indicator (fun _ => (1 : ℝ)) := by
+      ext x; by_cases hx : x ∈ O <;> simp [u, hx]
+    rw [heq, integral_indicator hO.1.measurableSet, setIntegral_const, smul_eq_mul, mul_one]
+    rfl
+  have hplanch : (2 * Real.pi) ^ (-(2 : ℝ)) * ∫ K : Euc 2, ‖hatInd O K‖ ^ 2 = vol O := by
+    simpa only [hhat, hu_norm_int] using hplanch_u
+  -- Per-`m` identity with `M.weylNormConst`
+  let g : ℕ → ℕ → ℕ → ℝ := fun m j₁ j₂ =>
+    ‖∫ x in O, star (M.landauBasis 0 j₁ x) * M.landauBasis m j₂ x‖ ^ 2
+  let a : ℕ → ℝ := fun m => ∑' p : ℕ × ℕ, g m p.1 p.2
+  have ha_hasSum : ∀ m : ℕ, HasSum (fun p : ℕ × ℕ => g m p.1 p.2)
+      (M.weylNormConst * (2 * Real.pi) ^ (-(2 : ℝ)) *
+        ∫ K : Euc 2, ‖hatInd O K‖ ^ 2 * landauTransW B 0 m K) := by
+    intro m
+    have h := (landau_weyl_plancherel_with_const hB M u hu_int hu_L2 0 m).2
+    simpa only [hhat, hentry m] using h
+  have ha_eq : ∀ m : ℕ, a m = M.weylNormConst * (2 * Real.pi) ^ (-(2 : ℝ)) *
+      ∫ K : Euc 2, ‖hatInd O K‖ ^ 2 * landauTransW B 0 m K := fun m => (ha_hasSum m).tsum_eq
+  -- LHS sum over `m`: `∑' m, a m = B * vol O / (2π)` via `landauBasis_complete` + `landau_local_density`
+  have hLHS_enn : (∑' m : ℕ, ENNReal.ofReal (a m)) = ENNReal.ofReal (B * vol O / (2 * Real.pi)) := by
+    have ha_enn : ∀ m : ℕ, ENNReal.ofReal (a m) =
+        ∑' j₁ : ℕ, ∑' j₂ : ℕ, ENNReal.ofReal (g m j₁ j₂) := by
+      intro m
+      dsimp [a]
+      rw [ENNReal.ofReal_tsum_of_nonneg (fun _ => sq_nonneg _) (ha_hasSum m).summable,
+          ENNReal.tsum_prod']
+    simp_rw [ha_enn]
+    rw [ENNReal.tsum_comm]
+    have hinner_j1 : ∀ j₁ : ℕ,
+        (∑' m : ℕ, ∑' j₂ : ℕ, ENNReal.ofReal (g m j₁ j₂)) =
+          ENNReal.ofReal (∫ x in O, ‖M.landauBasis 0 j₁ x‖ ^ 2) := by
+      intro j₁
+      let v : Euc 2 → ℂ := O.indicator (M.landauBasis 0 j₁)
+      have hv_L2 : MemLp v 2 volume :=
+        (M.landauBasis_memLp 0 j₁).indicator hO.1.measurableSet.nullMeasurableSet
+      have hcomp := M.landauBasis_complete v hv_L2
+      have hterm_eq : ∀ q : ℕ × ℕ,
+          ‖∫ x : Euc 2, star (M.landauBasis q.1 q.2 x) * v x‖ ^ 2 = g q.1 j₁ q.2 := by
+        intro q
+        have h1 : (fun x : Euc 2 => star (M.landauBasis q.1 q.2 x) * v x) =
+            O.indicator (fun x => star (M.landauBasis q.1 q.2 x) * M.landauBasis 0 j₁ x) := by
+          ext x; by_cases hx : x ∈ O <;> simp [v, hx]
+        rw [h1, integral_indicator hO.1.measurableSet]
+        have hconj : (∫ x in O, star (M.landauBasis q.1 q.2 x) * M.landauBasis 0 j₁ x) =
+            starRingEnd ℂ (∫ x in O, star (M.landauBasis 0 j₁ x) * M.landauBasis q.1 q.2 x) := by
+          rw [← integral_conj]
+          congr 1; ext x; simp [mul_comm]
+        rw [hconj, Complex.norm_conj]
+      have hv_norm : (∫ x : Euc 2, ‖v x‖ ^ 2) = ∫ x in O, ‖M.landauBasis 0 j₁ x‖ ^ 2 := by
+        have h1 : (fun x : Euc 2 => ‖v x‖ ^ 2) =
+            O.indicator (fun x => ‖M.landauBasis 0 j₁ x‖ ^ 2) := by
+          ext x; by_cases hx : x ∈ O <;> simp [v, hx]
+        rw [h1, integral_indicator hO.1.measurableSet]
+      simp_rw [hterm_eq, hv_norm] at hcomp
+      rw [show (∑' m : ℕ, ∑' j₂ : ℕ, ENNReal.ofReal (g m j₁ j₂)) =
+            ∑' q : ℕ × ℕ, ENNReal.ofReal (g q.1 j₁ q.2) from
+          (ENNReal.tsum_prod' (f := fun q : ℕ × ℕ => ENNReal.ofReal (g q.1 j₁ q.2))).symm,
+          ← ENNReal.ofReal_tsum_of_nonneg (fun _ => sq_nonneg _) hcomp.summable, hcomp.tsum_eq]
+    simp_rw [hinner_j1]
+    have hdens := M.landau_local_density 0
+    rw [← ENNReal.ofReal_tsum_of_nonneg (fun _ => integral_nonneg fun _ => sq_nonneg _)
+        hdens.summable, hdens.tsum_eq]
+  -- RHS sum over `m`: `HasSum a (M.weylNormConst * vol O)` via dominated convergence
+  let I : ℕ → ℝ := fun m => ∫ K : Euc 2, ‖hatInd O K‖ ^ 2 * landauTransW B 0 m K
+  have hI_hasSum : HasSum I (∫ K : Euc 2, ‖hatInd O K‖ ^ 2) := by
+    rw [hasSum_iff_tendsto_nat_of_nonneg (fun m => integral_nonneg fun K =>
+      mul_nonneg (sq_nonneg _) (landauTransW_nonneg B 0 m K))]
+    have hpart : ∀ N : ℕ, (∑ m ∈ Finset.range N, I m) =
+        ∫ K : Euc 2, ‖hatInd O K‖ ^ 2 * ∑ m ∈ Finset.range N, landauTransW B 0 m K := by
+      intro N
+      have hInt_m : ∀ m : ℕ, Integrable (fun K : Euc 2 => ‖hatInd O K‖ ^ 2 * landauTransW B 0 m K) :=
+        fun m => by
+          have h := (landau_weyl_plancherel_with_const hB M u hu_int hu_L2 0 m).1
+          simpa only [hhat] using h
+      rw [← integral_finsetSum (Finset.range N) (fun m _ => hInt_m m)]
+      congr 1; ext K; rw [Finset.mul_sum]
+    have hfun_eq : (fun N : ℕ => ∑ m ∈ Finset.range N, I m) =
+        (fun N : ℕ => ∫ K : Euc 2, ‖hatInd O K‖ ^ 2 * ∑ m ∈ Finset.range N, landauTransW B 0 m K) :=
+      funext hpart
+    rw [hfun_eq]
+    refine tendsto_integral_of_dominated_convergence (fun K => ‖hatInd O K‖ ^ 2) ?_ hhat_sq_int ?_ ?_
+    · intro N
+      have hInt_m : ∀ m : ℕ, Integrable (fun K : Euc 2 => ‖hatInd O K‖ ^ 2 * landauTransW B 0 m K) :=
+        fun m => by
+          have h := (landau_weyl_plancherel_with_const hB M u hu_int hu_L2 0 m).1
+          simpa only [hhat] using h
+      have hsum_int : Integrable (fun K : Euc 2 =>
+          ∑ m ∈ Finset.range N, ‖hatInd O K‖ ^ 2 * landauTransW B 0 m K) :=
+        integrable_finsetSum (Finset.range N) (fun m _ => hInt_m m)
+      have hfun : (fun K : Euc 2 => ‖hatInd O K‖ ^ 2 * ∑ m ∈ Finset.range N, landauTransW B 0 m K) =
+          (fun K : Euc 2 => ∑ m ∈ Finset.range N, ‖hatInd O K‖ ^ 2 * landauTransW B 0 m K) := by
+        ext K; rw [Finset.mul_sum]
+      rw [hfun]; exact hsum_int.aestronglyMeasurable
+    · intro N
+      refine Eventually.of_forall fun K => ?_
+      have hsum_nn : 0 ≤ ∑ m ∈ Finset.range N, landauTransW B 0 m K :=
+        Finset.sum_nonneg fun m _ => landauTransW_nonneg B 0 m K
+      have hsum_le1 : (∑ m ∈ Finset.range N, landauTransW B 0 m K) ≤ 1 := by
+        have h1 := landauTransW_sum_one B 0 K
+        have hle := h1.summable.sum_le_tsum (Finset.range N) (fun m _ => landauTransW_nonneg B 0 m K)
+        rwa [h1.tsum_eq] at hle
+      rw [Real.norm_of_nonneg (mul_nonneg (sq_nonneg _) hsum_nn)]
+      calc ‖hatInd O K‖ ^ 2 * ∑ m ∈ Finset.range N, landauTransW B 0 m K
+          ≤ ‖hatInd O K‖ ^ 2 * 1 := mul_le_mul_of_nonneg_left hsum_le1 (sq_nonneg _)
+        _ = ‖hatInd O K‖ ^ 2 := mul_one _
+    · refine Eventually.of_forall fun K => ?_
+      have h1 := (landauTransW_sum_one B 0 K).tendsto_sum_nat
+      simpa only [mul_one] using h1.const_mul (‖hatInd O K‖ ^ 2)
+  have ha_hasSum_rhs : HasSum a (M.weylNormConst * vol O) := by
+    have hmul := hI_hasSum.mul_left (M.weylNormConst * (2 * Real.pi) ^ (-(2 : ℝ)))
+    have hrhs : M.weylNormConst * (2 * Real.pi) ^ (-(2 : ℝ)) * ∫ K : Euc 2, ‖hatInd O K‖ ^ 2 =
+        M.weylNormConst * vol O := by
+      rw [mul_assoc, hplanch]
+    rw [hrhs] at hmul
+    convert hmul using 1; ext m; exact ha_eq m
+  have ha_nn : ∀ m : ℕ, 0 ≤ a m := fun m => tsum_nonneg fun _ => sq_nonneg _
+  have hRHS_enn : (∑' m : ℕ, ENNReal.ofReal (a m)) = ENNReal.ofReal (M.weylNormConst * vol O) := by
+    rw [← ENNReal.ofReal_tsum_of_nonneg ha_nn ha_hasSum_rhs.summable, ha_hasSum_rhs.tsum_eq]
+  have hvol_pos : 0 < vol O := ENNReal.toReal_pos hO.2.1.ne' hO.2.2.ne
+  have hBvol_nn : 0 ≤ B * vol O / (2 * Real.pi) := by positivity
+  have heq_enn : ENNReal.ofReal (M.weylNormConst * vol O) =
+      ENNReal.ofReal (B * vol O / (2 * Real.pi)) := hRHS_enn.symm.trans hLHS_enn
+  have hMvol_nn : 0 ≤ M.weylNormConst * vol O := by
+    rw [← ha_hasSum_rhs.tsum_eq]; exact tsum_nonneg ha_nn
+  have heq : M.weylNormConst * vol O = B * vol O / (2 * Real.pi) :=
+    (ENNReal.ofReal_eq_ofReal_iff hMvol_nn hBvol_nn).mp heq_enn
+  have heq' : M.weylNormConst * vol O = (B / (2 * Real.pi)) * vol O := by
+    rw [heq]; ring
+  exact mul_right_cancel₀ (ne_of_gt hvol_pos) heq'
+
+/-- **Equation (6.3)** proved for every `u ∈ L¹ ∩ L²(ℝ²)` from Folland's Theorem 1.30
+(`guidingWeyl_plancherel`), `fourier_plancherel_L2`, `landau_fourier_factorization`,
+`landauTransW_sum_one`, `landauBasis_complete`, and `landau_local_density`. -/
+theorem MagneticLandauData.landau_weyl_plancherel {O : Set (Euc 2)} (hO : IsFiniteVolOpen O)
+    {B : ℝ} (hB : 0 < B) (M : MagneticLandauData O B) (u : Euc 2 → ℂ)
+    (hu_int : Integrable u volume) (hu_L2 : MemLp u 2 volume) (n m : ℕ) :
+    Integrable (fun K : Euc 2 =>
+      ‖∫ x : Euc 2, Complex.exp (-Complex.I * (inner ℝ K x : ℂ)) * u x‖ ^ 2 *
+        landauTransW B n m K) ∧
+    HasSum (fun p : ℕ × ℕ =>
+      ‖∫ x : Euc 2, star (M.landauBasis n p.1 x) * u x * M.landauBasis m p.2 x‖ ^ 2)
+      ((B / (2 * Real.pi)) * (2 * Real.pi) ^ (-(2 : ℝ)) *
+        ∫ K : Euc 2,
+          ‖∫ x : Euc 2, Complex.exp (-Complex.I * (inner ℝ K x : ℂ)) * u x‖ ^ 2 *
+            landauTransW B n m K) := by
+  have h := landau_weyl_plancherel_with_const hB M u hu_int hu_L2 n m
+  rwa [M.weylNormConst_eq hO hB] at h
+
+/-- Specialization of `MagneticLandauData.landau_weyl_plancherel` (eq. (6.3)) to
+`u = O.indicator 1`. -/
+theorem MagneticLandauData.landau_weyl_plancherel_indicator {O : Set (Euc 2)}
+    (hO : IsFiniteVolOpen O) {B : ℝ} (hB : 0 < B) (M : MagneticLandauData O B) (n m : ℕ) :
+    Integrable (fun K : Euc 2 => ‖hatInd O K‖ ^ 2 * landauTransW B n m K) ∧
+    HasSum (fun p : ℕ × ℕ =>
+      ‖∫ x in O, star (M.landauBasis n p.1 x) * M.landauBasis m p.2 x‖ ^ 2)
+      ((B / (2 * Real.pi)) * (2 * Real.pi) ^ (-(2 : ℝ)) *
+        ∫ K : Euc 2, ‖hatInd O K‖ ^ 2 * landauTransW B n m K) := by
+  let u : Euc 2 → ℂ := O.indicator (fun _ => (1 : ℂ))
+  have hu_int : Integrable u volume :=
+    (integrableOn_const (hs := hO.2.2.ne) (C := (1 : ℂ))).integrable_indicator hO.1.measurableSet
+  have hu_L2 : MemLp u 2 volume :=
+    memLp_indicator_const 2 hO.1.measurableSet.nullMeasurableSet (1 : ℂ) (Or.inr hO.2.2.ne)
+  obtain ⟨hInt, hSum⟩ := M.landau_weyl_plancherel hO hB u hu_int hu_L2 n m
+  have hhat : ∀ K : Euc 2,
+      (∫ x : Euc 2, Complex.exp (-Complex.I * (inner ℝ K x : ℂ)) * u x) = hatInd O K := fun K => by
+    have heq : (fun x : Euc 2 => Complex.exp (-Complex.I * (inner ℝ K x : ℂ)) * u x) =
+        O.indicator (fun x => Complex.exp (-Complex.I * (inner ℝ K x : ℂ))) := by
+      ext x; by_cases hx : x ∈ O <;> simp [u, hx]
+    rw [heq, integral_indicator hO.1.measurableSet]; rfl
+  have hentry : ∀ p : ℕ × ℕ,
+      (∫ x : Euc 2, star (M.landauBasis n p.1 x) * u x * M.landauBasis m p.2 x) =
+        ∫ x in O, star (M.landauBasis n p.1 x) * M.landauBasis m p.2 x := fun p => by
+    have heq : (fun x : Euc 2 => star (M.landauBasis n p.1 x) * u x * M.landauBasis m p.2 x) =
+        O.indicator (fun x => star (M.landauBasis n p.1 x) * M.landauBasis m p.2 x) := by
+      ext x; by_cases hx : x ∈ O <;> simp [u, hx]
+    rw [heq, integral_indicator hO.1.measurableSet]
+  simp_rw [hhat, hentry] at hInt hSum
+  exact ⟨hInt, hSum⟩
+
 /-- **Hilbert–Schmidt pair splitting (eq. (6.2))** proved directly from the orthonormal
 `L²(O)` eigenfunctions `M.efunc` and the complete orthonormal Landau basis `M.landauBasis`. -/
 theorem magnetic_landau_splitting {O : Set (Euc 2)} (hO : IsFiniteVolOpen O)
-    {B : ℝ} (M : MagneticLandauData O B) (N : ℕ) (I : Finset ℕ) :
+    {B : ℝ} (hB : 0 < B) (M : MagneticLandauData O B) (N : ℕ) (I : Finset ℕ) :
     ∃ (inPart outPart : ℕ → ℕ → ℝ),
       (∀ n m : ℕ, 0 ≤ inPart n m ∧ 0 ≤ outPart n m) ∧
       (∀ n m : ℕ, Real.sqrt (magHsSq M n m) ≤ inPart n m + outPart n m) ∧
@@ -1048,7 +1433,7 @@ theorem magnetic_landau_splitting {O : Set (Euc 2)} (hO : IsFiniteVolOpen O)
   let inPart : ℕ → ℕ → ℝ := fun n m => Real.sqrt (∑' p : ℕ × ℕ, ‖magEntryC M I n m p‖ ^ 2)
   let outPart : ℕ → ℕ → ℝ := fun n m => Real.sqrt (∑' p : ℕ × ℕ, ‖magEntryB M I n m p‖ ^ 2)
   have ha_summ : ∀ (n m : ℕ), Summable (fun p : ℕ × ℕ => ‖magEntryA M n m p‖ ^ 2) := fun n m =>
-    (M.landau_weyl_plancherel n m).2.summable
+    (M.landau_weyl_plancherel_indicator hO hB n m).2.summable
   have hb_summ : ∀ (n m : ℕ), Summable (fun p : ℕ × ℕ => ‖magEntryB M I n m p‖ ^ 2) :=
     magEntryB_summable M I
   have hc_summ : ∀ (n m : ℕ), Summable (fun p : ℕ × ℕ => ‖magEntryC M I n m p‖ ^ 2) := by

@@ -37,7 +37,7 @@ namespace PolyaSums
 
 /-- **Theorem 1.1 (Dirichlet, eq. (1.3))**.
 Assumes `d ≥ 2`, finite-volume open set `O ⊂ ℝ^d` (`0 < |O| < ∞`), `σ ≥ 1`, `Λ > 0`,
-classical Dirichlet spectral data `D`, Riesz rearrangement `hRiesz`, and Watson's modified
+classical Dirichlet spectral data `D`, Yukawa/Riesz rearrangement data `Y`, and Watson's modified
 Bessel data `B`. Concludes both inequalities of eq. (1.3):
 `∑_k (Λ - λ_k)_+^σ ≤ L_{σ,d} Λ^{σ+d/2} ⟨1_O, (1 - (d+2)/(12Λ) Δ)^{-1} 1_O⟩`
 `≤ L_{σ,d} |O| Λ^{σ+d/2} (1 - d / √((d+1)² + (48/(d+2)) Λ R_O²))`. -/
@@ -45,7 +45,7 @@ theorem thm_1_1_dirichlet
     (d : ℕ) (hd : 2 ≤ d)
     (O : Set (Euc d)) (hO : IsFiniteVolOpen O)
     (D : DirichletSpectrumData d O)
-    (hRiesz : RieszResolventRearrangement d)
+    (Y : YukawaRieszData d)
     (B : ModifiedBesselData)
     (σ Λ : ℝ) (hσ : 1 ≤ σ) (hΛ : 0 < Λ) :
     Summable (fun k : ℕ => posPart (Λ - D.eig k) ^ σ) ∧
@@ -57,7 +57,7 @@ theorem thm_1_1_dirichlet
       L_const σ d * vol O * Λ ^ (σ + (d : ℝ) / 2) *
         (1 - (d : ℝ) / Real.sqrt (((d : ℝ) + 1) ^ 2 +
           (48 / ((d : ℝ) + 2)) * Λ * (equivRadius O) ^ 2)) :=
-  thm_1_1_dirichlet_proof d hd O hO D hRiesz B σ Λ hσ hΛ
+  thm_1_1_dirichlet_proof d hd O hO D (Y.resolvent_rearrangement (by omega)) B σ Λ hσ hΛ
 
 /-- **Theorem 1.2 (Neumann, eq. (1.4))**.
 Assumes `d ≥ 2`, `σ ≥ 1`, and classical De Giorgi perimeter data `P` on `ℝ^d`.
@@ -110,25 +110,26 @@ theorem thm_1_3_perimeter
 
 /-- **Theorem 1.4 (Pólya's bound for sums of Dirichlet eigenvalues)**.
 Assumes `d ≥ 2`, non-empty finite-volume open set `O ⊂ ℝ^d` (`0 < |O| < ∞`), `n ≥ 1`, classical
-Dirichlet spectral data `D`, Riesz rearrangement `hRiesz`, modified Bessel data `B`, and classical
-low-eigenvalue inputs `L` (Faber–Krahn, Krahn–Szegő, Watson Bessel-`J` bounds, Luttinger heat
-trace, and 40 rounded-down disc eigenvalue lower bounds).
+Dirichlet spectral data `D`, Yukawa/Riesz rearrangement data `Y`, modified Bessel data `B`, and
+classical low-eigenvalue inputs `L` (Faber–Krahn and Krahn–Szegő on bounded open sets, Watson
+Bessel-`J` bounds, Luttinger heat trace on smooth bounded open sets in `ℝ²`, and 40 rounded-down
+disc eigenvalue lower bounds).
 Concludes `∑_{k=1}^n λ_k ≥ ∑_{k=1}^n P_k`. -/
 theorem thm_1_4_dirichlet_sums
     (d : ℕ) (hd : 2 ≤ d)
     (O : Set (Euc d)) (hO : IsFiniteVolOpen O)
     (D : DirichletSpectrumData d O)
-    (hRiesz : RieszResolventRearrangement d)
+    (Y : YukawaRieszData d)
     (B : ModifiedBesselData)
     (L : LowEigenvalueClassicalData)
     (n : ℕ) (hn : 1 ≤ n) :
     (∑ k ∈ Finset.range n, polyaNum O ((k + 1 : ℕ) : ℝ)) ≤
       (∑ k ∈ Finset.range n, D.eig k) :=
-  thm_1_4_dirichlet_sums_proof d hd O hO D hRiesz B L n hn
+  thm_1_4_dirichlet_sums_proof d hd O hO D (Y.resolvent_rearrangement (by omega)) B L n hn
 
 /-- **Theorem 1.5 (Pólya's bound for sums of Neumann min-max numbers, eqs. (1.7) and (1.8))**.
-Assumes `d ≥ 2`, classical De Giorgi perimeter data `P`, Riesz rearrangement `hRiesz`, and
-modified Bessel data `B`. Concludes that there exists `c_d > 0` (quantified after `d, P, hRiesz, B`,
+Assumes `d ≥ 2`, classical De Giorgi perimeter data `P`, Yukawa/Riesz rearrangement data `Y`, and
+modified Bessel data `B`. Concludes that there exists `c_d > 0` (quantified after `d, P, Y, B`,
 independent of `O, N, n`) such that for every non-empty finite-volume open set `O ⊂ ℝ^d`
 (`0 < |O| < ∞`) and every abstract Neumann data `N`:
 - (1.7): for all `n ≥ 1`, `∑_{k=1}^n μ_k ≤ (d/(d+2)) n P_n - c_d |O|^{-2/d} n^{1+1/d}`,
@@ -137,7 +138,7 @@ independent of `O, N, n`) such that for every non-empty finite-volume open set `
 theorem thm_1_5_neumann_sums
     (d : ℕ) (hd : 2 ≤ d)
     (P : DeGiorgiPerimeterData d hd)
-    (hRiesz : RieszResolventRearrangement d)
+    (Y : YukawaRieszData d)
     (B : ModifiedBesselData) :
     ∃ c_d : ℝ, 0 < c_d ∧
       ∀ (O : Set (Euc d)), IsFiniteVolOpen O →
@@ -152,11 +153,11 @@ theorem thm_1_5_neumann_sums
   obtain ⟨c_d, hc_d, hpart1⟩ := thm_1_5_part1_proof d hd P
   exact ⟨c_d, hc_d, fun O hO N =>
     ⟨fun n hn => hpart1 O hO N n hn,
-     fun n hn => thm_1_5_part2_proof d hd O hO N hRiesz B n hn⟩⟩
+     fun n hn => thm_1_5_part2_proof d hd O hO N (Y.resolvent_rearrangement (by omega)) B n hn⟩⟩
 
 /-- **Corollary 1.6 (Infinitely many eigenvalues satisfy Pólya's bound)**.
-Assumes `d ≥ 2`, classical De Giorgi perimeter data `P`, Riesz rearrangement `hRiesz`, and
-modified Bessel data `B`. Concludes that there exists `c > 0` (quantified after `d, P, hRiesz, B`,
+Assumes `d ≥ 2`, classical De Giorgi perimeter data `P`, Yukawa/Riesz rearrangement data `Y`, and
+modified Bessel data `B`. Concludes that there exists `c > 0` (quantified after `d, P, Y, B`,
 independent of `O, D, N`) such that for every non-empty finite-volume open set `O ⊂ ℝ^d`
 (`0 < |O| < ∞`), every Dirichlet data `D`, and every abstract Neumann data `N`:
 - `λ_k ≥ P_k + c |O|^{-2/d} k^{1/d}` for infinitely many `k` (`k+1` in 0-indexed `D.eig k`),
@@ -164,7 +165,7 @@ independent of `O, D, N`) such that for every non-empty finite-volume open set `
 theorem cor_1_6_infinite
     (d : ℕ) (hd : 2 ≤ d)
     (P : DeGiorgiPerimeterData d hd)
-    (hRiesz : RieszResolventRearrangement d)
+    (Y : YukawaRieszData d)
     (B : ModifiedBesselData) :
     ∃ c : ℝ, 0 < c ∧
       ∀ (O : Set (Euc d)), IsFiniteVolOpen O →
@@ -184,7 +185,8 @@ theorem cor_1_6_infinite
   refine ⟨min c₁ c₂, lt_min hc₁ hc₂, fun O hO => ⟨?_, ?_⟩⟩
   · intro D
     have hD' := hD O hO D.eig (fun Λ hΛ => by
-      obtain ⟨hs, h1, h2⟩ := thm_1_1_dirichlet_proof d hd O hO D hRiesz B 1 Λ le_rfl hΛ
+      obtain ⟨hs, h1, h2⟩ := thm_1_1_dirichlet_proof d hd O hO D
+        (Y.resolvent_rearrangement (by omega)) B 1 Λ le_rfl hΛ
       refine ⟨?_, ?_⟩
       · simpa [Real.rpow_one] using hs
       · simpa [Real.rpow_one] using h1.trans h2)
@@ -210,12 +212,11 @@ theorem cor_1_6_infinite
     linarith
 
 /-- **Corollary 1.7 (Convex nonincreasing functions, Riesz means eq. (1.9), and zeta bound)**.
-Assumes `d ≥ 2`, finite-volume open set `O ⊂ ℝ^d`, Dirichlet data `D`, Riesz rearrangement
-`hRiesz`, modified Bessel data `B`, and low-eigenvalue data `L`. Concludes:
+Assumes `d ≥ 2`, finite-volume open set `O ⊂ ℝ^d`, Dirichlet data `D`, Yukawa/Riesz rearrangement
+data `Y`, modified Bessel data `B`, and low-eigenvalue data `L`. Concludes:
 1. For every convex nonincreasing `f : ℝ → ℝ` with `f ≥ 0` on `(0, ∞)`:
    - finite partial sums satisfy `∑_{k=1}^n f(λ_k) ≤ ∑_{k=1}^n f(P_k)` (i.e., `∑_{k<n} f(λ_{k+1}) ≤ ∑_{k<n} f(P_{k+1})`) for all `n`,
-   - if `k ↦ f(P_{k+1})` is summable then `k ↦ f(λ_{k+1})` is summable and
-     `∑' k, f(λ_{k+1}) ≤ ∑' k, f(P_{k+1})`.
+   - unconditionally in `[0, ∞]`, `∑' k, ENNReal.ofReal (f(λ_{k+1})) ≤ ∑' k, ENNReal.ofReal (f(P_{k+1}))`.
 2. Eq. (1.9): for all `σ ≥ 1` and `Λ > 0`,
    `∑_k (Λ - λ_k)_+^σ ≤ ∑_k (Λ - P_k)_+^σ ≤ L_{σ,d} |O| Λ^{σ+d/2}`.
 3. Zeta bound: for all `s > d/2`, `k ↦ λ_{k+1}^{-s}` is summable and
@@ -224,7 +225,7 @@ theorem cor_1_7_convex
     (d : ℕ) (hd : 2 ≤ d)
     (O : Set (Euc d)) (hO : IsFiniteVolOpen O)
     (D : DirichletSpectrumData d O)
-    (hRiesz : RieszResolventRearrangement d)
+    (Y : YukawaRieszData d)
     (B : ModifiedBesselData)
     (L : LowEigenvalueClassicalData) :
     (∀ (f : ℝ → ℝ),
@@ -234,10 +235,8 @@ theorem cor_1_7_convex
       (∀ n : ℕ,
         (∑ k ∈ Finset.range n, f (D.eig k)) ≤
           (∑ k ∈ Finset.range n, f (polyaNum O ((k + 1 : ℕ) : ℝ)))) ∧
-      (Summable (fun k : ℕ => f (polyaNum O ((k + 1 : ℕ) : ℝ))) →
-        Summable (fun k : ℕ => f (D.eig k)) ∧
-        (∑' k : ℕ, f (D.eig k)) ≤
-          (∑' k : ℕ, f (polyaNum O ((k + 1 : ℕ) : ℝ))))) ∧
+      (∑' k : ℕ, ENNReal.ofReal (f (D.eig k))) ≤
+        (∑' k : ℕ, ENNReal.ofReal (f (polyaNum O ((k + 1 : ℕ) : ℝ))))) ∧
     (∀ (σ Λ : ℝ), 1 ≤ σ → 0 < Λ →
       Summable (fun k : ℕ => posPart (Λ - D.eig k) ^ σ) ∧
       Summable (fun k : ℕ => posPart (Λ - polyaNum O ((k + 1 : ℕ) : ℝ)) ^ σ) ∧
@@ -251,7 +250,8 @@ theorem cor_1_7_convex
         (4 * Real.pi ^ 2) ^ (-s) * (unitBallVol d * vol O) ^ (2 * s / (d : ℝ)) *
           (riemannZeta ((2 * s / (d : ℝ) : ℝ) : ℂ)).re) :=
   cor_1_7_of_dirichlet_sums d hd O hO D.eig D.eig_pos D.eig_mono D.eig_tendsto
-    (fun n hn => thm_1_4_dirichlet_sums_proof d hd O hO D hRiesz B L n hn)
+    (fun n hn => thm_1_4_dirichlet_sums_proof d hd O hO D
+      (Y.resolvent_rearrangement (by omega)) B L n hn)
 
 /-- **Theorem 1.8 (Freericks–Lieb–Ueltschi lattice bound, eq. (1.10)) — 100% UNCONDITIONAL**.
 Assumes only `d ≥ 1` and `0 < ρ < 1` (zero external hypotheses; proved from Lean's three standard

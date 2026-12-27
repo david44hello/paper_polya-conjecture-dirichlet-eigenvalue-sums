@@ -1,12 +1,17 @@
 \documentclass[11pt,reqno]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem,graphicx}
 \usepackage[letterpaper,margin=1in]{geometry}
-\usepackage{xcolor,eso-pic}
-\definecolor{slatenavy}{HTML}{4A607A}
-\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
 \usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\dimen\footins=9.2in
+\skip\footins=6pt plus 4pt minus 2pt
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.85}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
 \emergencystretch=1.5em
 \raggedbottom
 \hypersetup{
@@ -20,6 +25,7 @@
 \newtheorem{corollary}[theorem]{Corollary}
 \newtheorem{conjecture}[theorem]{Conjecture}
 \theoremstyle{definition}
+\newtheorem{openquestion}[theorem]{Open Question}
 \newtheorem{definition}[theorem]{Definition}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
@@ -45,6 +51,7 @@
 \begin{document}
 
 \maketitle
+\thispagestyle{empty}
 
 \begin{center}
 \vspace{-1.2\baselineskip}
@@ -53,31 +60,70 @@
 \vspace{0.5\baselineskip}
 
 \begin{abstract}
-In 1954 P\'olya conjectured that the $k$-th Dirichlet eigenvalue $\lambda_k$ of the Laplacian in an open set $O\subset\R^d$ is not smaller than the number $P_k$ that the leading term of Weyl's law gives for it. \emph{We prove this for the sums: $\lambda_1+\dots+\lambda_n\ge P_1+\dots+P_n$ for every $n$, every $d\ge2$ and every open set $O$ of finite volume.} This is stronger than the inequality of Li and Yau. For the sums of the first $n$ Neumann eigenvalues (the numbers of the min-max principle, if the spectrum is not discrete) we prove the opposite inequality for all $n\ge5d$ if $d\ge3$, and for all $n\ge50$ if $d=2$. The proof gives more than the sums: for every such set infinitely many Dirichlet eigenvalues satisfy the bound in P\'olya's conjecture, and also infinitely many Neumann eigenvalues, if the Neumann spectrum is discrete. The reason is a second term. We improve the inequality of Berezin, Li and Yau, and the one of Kr\"oger for the Neumann problem, by a term of the order of the second term in Weyl's law, for all Riesz means of the order $\sigma\ge1$ and without any condition on the boundary. Such a term was known for convex sets, and for Dirichlet conditions and $\sigma\ge\frac32$; for general sets the range $1\le\sigma<\frac32$ had remained open until our companion preprint established a non-explicit optimal-order Dirichlet remainder, while the present paper gives explicit resolvent and volume constants, P\'olya's conjecture for sums for all $n\ge1$, and the corresponding Neumann, perimeter, magnetic, and lattice bounds. As the energy goes to infinity, the new term contains the perimeter of $O$, with one quarter (Dirichlet) and the part $2/\pi^2$ (Neumann) of Weyl's constant, in every dimension. The proofs are short: the plane waves inside and outside of the Fermi ball are not orthogonal in $L^2(O)$, and this costs energy. The same argument gives a term of the right order in the inequality of Erd\H os, Loss and Vougalter for a constant magnetic field in the plane, and a proof of one page for a theorem of Freericks, Lieb and Ueltschi on sums of eigenvalues on the lattice, with a much better constant.\footnotemark[2]
+In 1954 P\'olya conjectured that the $k$-th Dirichlet eigenvalue $\lambda_k$ of the Laplacian in a nonempty open set $O\subset\R^d$ ($d\ge2$) of finite volume is not smaller than the number $P_k$ that the leading term of Weyl's law gives for it. \emph{We prove this for the sums: $\lambda_1+\dots+\lambda_n\ge P_1+\dots+P_n$ for every $n\ge1$, every $d\ge2$ and every nonempty open set $O$ of finite volume.} This is stronger than the inequality of Li and Yau. For the sums of the first $n$ Neumann eigenvalues (the numbers of the min-max principle, if the spectrum is not discrete) we prove $\mu_1+\dots+\mu_n\le P_0+\dots+P_{n-1}$ for all $n\ge5d$ if $d\ge3$, and for all $n\ge50$ if $d=2$. The proof gives more than the sums: for every such set infinitely many Dirichlet eigenvalues satisfy the bound in P\'olya's conjecture, and also infinitely many Neumann eigenvalues, if the Neumann spectrum is discrete. The reason is a second term. We improve the inequality of Berezin, Li and Yau, and the one of Kr\"oger for the Neumann problem, by a term of the order of the second term in Weyl's law, for all Riesz means of the order $\sigma\ge1$ and without any condition on the boundary. Such a term was known for convex sets, and for Dirichlet conditions and $\sigma\ge\frac32$; for general sets with Dirichlet conditions the range $1\le\sigma<\frac32$ had remained open until our companion preprint established a non-explicit optimal-order Dirichlet remainder, while the present paper gives explicit Dirichlet resolvent and volume constants, P\'olya's conjecture for Dirichlet sums for all $n\ge1$, and the corresponding Neumann, perimeter, magnetic, and lattice bounds. As the energy goes to infinity, the new term yields a $\liminf$ lower bound containing the De Giorgi perimeter of $O$, with at least one quarter (Dirichlet) and the part $2/\pi^2$ (Neumann) of Weyl's second coefficient, in every dimension $d\ge2$. The idea is simple: the families of plane waves inside and outside the Fermi ball are not mutually orthogonal in $L^2(O)$, and this costs energy. The same argument gives a term of the right order in the inequality of Erd\H os, Loss and Vougalter for a constant magnetic field in the plane, and a proof of about one page for a theorem of Freericks, Lieb and Ueltschi on sums of eigenvalues on the lattice, with a much better constant (for example $0.0296$ numerically versus $10^{-13}$ at $d=2$, $\rho=\frac12$).\footnotemark[2]
 \end{abstract}
 \footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/ZKVKP.CFLVJ}{mathpreprints.org/ZKVKP.CFLVJ} and \href{https://github.com/david44hello/paper_polya-conjecture-dirichlet-eigenvalue-sums/tree/main/timestamps}{timestamp proofs}):
 \begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
 \item \textbf{2026-12-25, 11:55 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25628498}{doi:10.5281/zenodo.25628498} (latest \href{https://doi.org/10.5281/zenodo.25628497}{25628497}) \textperiodcentered{} \href{https://github.com/david44hello/paper_polya-conjecture-dirichlet-eigenvalue-sums/tree/v1}{GitHub v1}
 \item \textbf{2026-12-26, 01:20 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25643703}{doi:10.5281/zenodo.25643703} (latest \href{https://doi.org/10.5281/zenodo.25628497}{25628497}) \textperiodcentered{} \href{https://github.com/david44hello/paper_polya-conjecture-dirichlet-eigenvalue-sums/tree/v2}{GitHub v2}
+\item \textbf{2026-12-27, 07:45 UTC} --- v3: \href{https://doi.org/10.5281/zenodo.25678838}{doi:10.5281/zenodo.25678838} (latest \href{https://doi.org/10.5281/zenodo.25628497}{25628497}) \textperiodcentered{} \href{https://github.com/david44hello/paper_polya-conjecture-dirichlet-eigenvalue-sums/tree/v3}{GitHub v3}
 \end{itemize}}
 \footnotetext[2]{\scriptsize\raggedright\urlstyle{same}\mathchardef\UrlBigBreakPenalty=10000 Lean~4 source: \url{https://github.com/david44hello/paper_polya-conjecture-dirichlet-eigenvalue-sums/tree/main/lean}}
 \setcounter{footnote}{2}
 
 \section{Introduction}\label{ac:sec:intro}
 \subsection{The question}
+\suppressfloats[t]
+\begin{figure}[t!]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig1_polya_sums.pdf}
+\caption{Universal lower bounds for sums of the first $n$ Dirichlet eigenvalues in dimension $d=2$ for every open set $O\subset\R^2$ of area $\pi$ ($P_k=4k$), plotted as the normalized excess $(\sum_{k=1}^n\lambda_k-2n^2)/P_n$ above the Li--Yau bound. (a)~Earlier universal bounds on arbitrary finite-volume open sets leave the strip up to P\'olya's sum threshold $+1/2$ and the $O(\sqrt n)$ Weyl-order region open (Frank, Larson and Pfeiffer \cite{FLP} add an exponentially small term). (b)~This paper proves (Theorems~\ref{ac:thm:dirichlet} and~\ref{ac:thm:mean}) an excess at least $+1/2$ for every $n\ge1$ (strict in $d=2$ via Lemmas~\ref{ac:lem:large}--\ref{ac:lem:small}), combining Faber--Krahn, Krahn--Szeg\H o and Luttinger's heat-trace inequality for $1\le n\le12$ with the explicit curve $n/\sqrt{9+48n}$ for $n\ge13$; the dash-dotted curve $\sqrt{n}/6$ shows the sharper asymptotic universal lower bound from Theorem~\ref{ac:thm:perimeter} (by the isoperimetric inequality $\Per(O)\ge2\pi$ for every set of area $\pi$).}\label{ac:fig:polya}
+\end{figure}
 Let $d\ge2$, and let $O\subset\R^d$ be an open set of finite volume $\abs O>0$. The spectrum of the Dirichlet Laplacian in $O$ is discrete. Let $0<\lambda_1\le\lambda_2\le\dots$ be its eigenvalues. For $\sigma\ge0$ let
 \[
  L_{\sigma,d}=\frac{\Gamma(\sigma+1)}{(4\pi)^{d/2}\,\Gamma(\sigma+1+\frac d2)}\,,\qquad P_k=4\pi^2\Big(\frac k{\omega_d\abs O}\Big)^{2/d},
 \]
-where $\omega_d$ is the volume of the unit ball. P\'olya \cite{Polya54,Polya61} conjectured $\lambda_k\ge P_k$ for all $k$, and for the Neumann eigenvalues $0=\mu_1\le\mu_2\le\dots$ the inequality $\mu_{k+1}\le P_k$. He proved the first one for sets that tile the plane, and the proof works in every dimension. For bounded simply connected sets in the plane both were proved in recent preprints of Tang and Wang \cite{TW1,TW2}, the second one if the boundary is Lipschitz. For general sets, and for $d\ge3$, the conjecture is open. Berezin \cite{Berezin} and Li and Yau \cite{LY} proved for all $O$ and all $\sigma\ge1$
+for $k\ge0$ (so $P_0=0$), where $\omega_d$ is the volume of the unit ball. P\'olya \cite{Polya54,Polya61} conjectured $\lambda_k\ge P_k$ for all $k\ge1$, and for the Neumann eigenvalues $0=\mu_1\le\mu_2\le\dots$ the inequality $\mu_{k+1}\le P_k$; see also Yau's differential geometry survey \cite[Section~3]{Yau82}. He proved the first one for sets that tile the plane, and the proof works in every dimension. For bounded simply connected sets in the plane both were proved in recent preprints of Tang and Wang \cite{TW1,TW2}, the second one if the boundary is Lipschitz. For general sets, and for $d\ge3$, the conjecture is open.
+
+Berezin \cite{Berezin} and Li and Yau \cite{LY} proved for all $O$ and all $\sigma\ge1$
 \begin{equation}\label{ac:eq:BLY}
  \sum_k(\Lambda-\lambda_k)_+^\sigma\le L_{\sigma,d}\abs O\Lambda^{\sigma+d/2}\quad(\Lambda>0),\qquad\sum_{k=1}^n\lambda_k\ge\int_0^nP_s\dd s=\frac d{d+2}\,nP_n .
 \end{equation}
-Kr\"oger \cite{Kroger} proved the opposite inequalities for the Neumann eigenvalues, see also \cite{Laptev}. The constants are the ones of Weyl's law, so they are optimal. If the boundary is not too irregular, the law of Weyl has a second term \cite{Ivrii,FL20,FL25}. For $\sigma\ge1$ and bounded sets with a Lipschitz boundary we have as $\Lambda\to\infty$
+Kr\"oger \cite{Kroger} proved the opposite inequalities for the Neumann eigenvalues, see also \cite{Laptev}. The constants are the ones of Weyl's law, so they are optimal. If the boundary is not too irregular, the law of Weyl has a second term \cite{FL20,FL25,Ivrii}. For $\sigma\ge1$ and bounded sets with a Lipschitz boundary we have as $\Lambda\to\infty$
 \begin{equation}\label{ac:eq:twoterm}
  \sum_k(\Lambda-\lambda_k)_+^\sigma=L_{\sigma,d}\abs O\Lambda^{\sigma+d/2}-\tfrac14L_{\sigma,d-1}\abs{\partial O}\Lambda^{\sigma+(d-1)/2}+o(\Lambda^{\sigma+(d-1)/2}),
 \end{equation}
-and for Neumann conditions the same with $+\frac14$. \emph{Can one improve the inequalities \eqref{ac:eq:BLY} by a term of this order, for every open set?} For bounded convex sets the answer is yes, by Frank and Larson \cite{FL24}. For general sets it is yes for $\sigma\ge\frac32$ and Dirichlet conditions, by Weidl \cite{Weidl} and by Geisinger and Weidl \cite{GW}. In \cite{GLW} Geisinger, Laptev and Weidl write: ``The question whether such improved estimates can be generalised to $1\le\sigma<3/2$ remains open.'' The case $\sigma=1$ is the one that contains the sums of the eigenvalues. In a list of problems from two workshops, in 2006 and 2009, Weidl asks for a correction term in this case, and for the Neumann problem: ``Can one strengthen the Kr\"oger result by including a correction term?'' \cite[Problems (2) and (3)]{AIM}. A first answer to this question, for bounded sets with a discrete spectrum and with a term of a smaller order, is in \cite{GJL}. For $\sigma=1$ and general sets, prior improvements in the literature were of a smaller order: exponentially small, relative to the main term, for all open sets of finite volume \cite{FLP}, and of the relative order $\Lambda^{-1}$ for bounded sets \cite{Melas,GJL,WangXie}. In a companion preprint \cite[Theorem~1.1]{DirichletBall}, we established a non-explicit optimal-order Dirichlet remainder for $1\le\gamma<\frac32$ (using the same non-orthogonal plane-wave splitting in \cite[Lemma~2.1]{DirichletBall}); by contrast, the present paper establishes explicit resolvent and volume constants (Theorem~\ref{ac:thm:dirichlet}), P\'olya's conjecture for Dirichlet eigenvalue sums for every $n\ge1$ (Theorem~\ref{ac:thm:mean}), the Neumann and Kr\"oger bounds (Theorems~\ref{ac:thm:neumann} and~\ref{ac:thm:meanN}), the explicit perimeter constants $\frac14$ and $2/\pi^2$ (Theorem~\ref{ac:thm:perimeter}), the magnetic-field bound (Theorem~\ref{ac:thm:magnetic}), and the lattice bound (Theorem~\ref{ac:thm:lattice}).
+and for Neumann conditions the same with $+\frac14$.
+
+\begin{figure}[t!]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig2_riesz_landscape.pdf}
+\caption{Universal Weyl-order remainders of relative order $\Lambda^{-1/2}$ for Riesz means of order $\sigma\ge1$ on arbitrary open sets of finite volume. (a)~Earlier bounds reached Weyl order for general open sets only for the Dirichlet Laplacian with $\sigma\ge3/2$ \cite{GW,Weidl} and non-explicitly for $1\le\sigma<3/2$ \cite{DirichletBall}, while universal Neumann and two-dimensional magnetic bounds were exponentially small \cite{FLP}. (b)~This paper proves Weyl-order remainders across the full range $\sigma\ge1$ for all three operators, with explicit resolvent/volume constants, De Giorgi perimeter limits, and P\'olya sum bounds.}\label{ac:fig:landscape}
+\end{figure}
+
+\begin{table}[t!]
+\centering
+\caption{Summary of the main universal bounds on every finite-volume open set $O\subset\R^d$ ($d\ge2$) and every finite lattice set $\Omega\subset\Z^d$ ($d\ge1$).}\label{ac:tab:summary}
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Setting & Earlier universal bound & This paper \\
+\midrule
+Dirichlet Riesz means ($\sigma\ge1$) & Weyl $\sigma\ge\frac32$ \cite{GW,Weidl}; non-expl.\ \cite{DirichletBall} & Explicit resolvent \& volume (Thm.~\ref{ac:thm:dirichlet}) \\
+Dirichlet sums $\sum_{k=1}^n\lambda_k$ & Li--Yau \cite{LY}; exp.\ small \cite{FLP} & P\'olya $\sum_{k=1}^n P_k$, all $n\ge1$ (Thm.~\ref{ac:thm:mean}) \\
+Neumann Riesz means ($\sigma\ge1$) & Exp.\ small \cite{FLP} & Weyl-order $\Lambda^{-1/2}$ term (Thm.~\ref{ac:thm:neumann}) \\
+Neumann sums $\sum_{k=1}^n\mu_k$ & Kr\"oger \cite{Kroger}; exp.\ small \cite{FLP} & $\sum_{k=0}^{n-1}P_k$ for $n\ge n_d$ (Thm.~\ref{ac:thm:meanN}) \\
+Perimeter limit ($\Lambda\to\infty$) & Lipschitz \cite{FL20,FL25}; convex \cite{FL24,Larson} & $\frac14$ (D) and $\frac{2}{\pi^2}$ (N) of Weyl (Thm.~\ref{ac:thm:perimeter}) \\
+2D magnetic field ($\sigma\ge1$) & Exp.\ small \cite{FLP} & $B$-indep.\ $\min(1,(\Lambda\abs O)^{-1/2})$ (Thm.~\ref{ac:thm:magnetic}) \\
+Lattice $\Z^d$ ($d=2,\,\rho=\frac12$) & Explicit constant $10^{-13}$ \cite{Goldbaum} & 1-page proof; num.\ $0.0296$ (Thm.~\ref{ac:thm:lattice}, Rem.~\ref{ac:rem:alpha}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Can one improve the inequalities \eqref{ac:eq:BLY} by a term of this order, for every open set?} For bounded convex sets the answer is yes, by Frank and Larson \cite{FL24}. For general sets it is yes for $\sigma\ge\frac32$ and Dirichlet conditions, by Weidl \cite{Weidl} and by Geisinger and Weidl \cite{GW}. In \cite{GLW} Geisinger, Laptev and Weidl write: ``The question whether such improved estimates can be generalised to $1\le\sigma<3/2$ remains open.'' The case $\sigma=1$ is the one that contains the sums of the eigenvalues. In the problem list from the AIM (2006) and Oberwolfach (2009) workshops on low eigenvalues, Weidl asks for a correction term in this case, and for the Neumann problem: ``Can one strengthen the Kr\"oger result by including a correction term?'' \cite[Problems (2) and (3)]{AIM}.
+
+A first answer to this question, for bounded sets with a discrete spectrum and with a term of a smaller order, is in \cite{GJL}. For $\sigma=1$ and general sets, prior improvements in the literature were of a smaller order: exponentially small, relative to the main term, for all open sets of finite volume \cite{FLP}, and of the relative order $\Lambda^{-1}$ for bounded sets \cite{GJL,Melas,WangXie}. In a companion preprint \cite[Theorem~1.1]{DirichletBall}, we established a non-explicit optimal-order Dirichlet remainder for $1\le\sigma<\frac32$ (using the same non-orthogonal plane-wave splitting in \cite[Lemma~2.1]{DirichletBall}); by contrast, the present paper establishes explicit resolvent and volume constants (Theorem~\ref{ac:thm:dirichlet}), P\'olya's conjecture for Dirichlet eigenvalue sums for every $n\ge1$ (Theorem~\ref{ac:thm:mean}), the Neumann and Kr\"oger bounds (Theorems~\ref{ac:thm:neumann} and~\ref{ac:thm:meanN}), the explicit perimeter constants $\frac14$ and $2/\pi^2$ (Theorem~\ref{ac:thm:perimeter}), the magnetic-field bound (Theorem~\ref{ac:thm:magnetic}), and the lattice bound (Theorem~\ref{ac:thm:lattice}). Figures~\ref{ac:fig:polya} and~\ref{ac:fig:landscape} and Table~\ref{ac:tab:summary} summarize the main bounds and compare them with earlier universal estimates.
 
 \subsection{Results}
 We begin with the Dirichlet problem. Let $R_O$ be the radius of the ball with the volume of $O$, so $\omega_dR_O^d=\abs O$.
@@ -123,6 +169,7 @@ For every open set $O\subset\R^d$ with $0<\abs O<\infty$, $d\ge2$, and for every
  \lambda_1+\lambda_2+\dots+\lambda_n\ \ge\ P_1+P_2+\dots+P_n .
 \]
 \end{theorem}
+For the Neumann operator $H$, let $\mu_k=\inf_{\dim V=k}\sup_{f\in V\setminus\{0\}}\norm{\nabla f}^2/\norm f^2$ (with $V$ ranging over $k$-dimensional subspaces of $H^1(O)$) be the $k$-th number of the min-max principle; these coincide with the Neumann eigenvalues whenever the spectrum of $H$ is discrete.
 \begin{theorem}[P\'olya's bound for the sums, Neumann]\label{ac:thm:meanN}
 Let $d\ge2$, $n_2=50$, and $n_d=5d$ for $d\ge3$. There is a number $c_d>0$ such that for every open set $O\subset\R^d$ with $0<\abs O<\infty$ the first $n$ numbers $\mu_k$ of the min-max principle for $H$ satisfy
 \begin{align}
@@ -131,8 +178,9 @@ Let $d\ge2$, $n_2=50$, and $n_d=5d$ for $d\ge3$. There is a number $c_d>0$ such 
 \end{align}
 \end{theorem}
 \begin{corollary}\label{ac:cor:infinite}
-Let $O$ be as in Theorem~\ref{ac:thm:mean}. There is a number $c>0$ depending only on $d$ such that $\lambda_k\ge P_k+c\abs O^{-2/d}k^{1/d}$ for infinitely many $k$, and for the numbers $\mu_k$ of Theorem~\ref{ac:thm:meanN} $\mu_{k+1}\le P_k-c\abs O^{-2/d}k^{1/d}$ for infinitely many $k$. \emph{So for every open set of finite volume infinitely many Dirichlet eigenvalues satisfy the bound in P\'olya's conjecture, and infinitely many Neumann eigenvalues, if the Neumann spectrum is discrete.} (If it is not discrete, then the numbers $\mu_k$ need not be eigenvalues. There are connected bounded sets for which all of them are zero \cite{HSS}, although zero is a simple eigenvalue.)
+Let $O$ be as in Theorem~\ref{ac:thm:mean}. There is a number $c>0$ depending only on $d$ such that $\lambda_k\ge P_k+c\abs O^{-2/d}k^{1/d}$ for infinitely many $k$, and for the numbers $\mu_k$ of Theorem~\ref{ac:thm:meanN} $\mu_{k+1}\le P_k-c\abs O^{-2/d}k^{1/d}$ for infinitely many $k$. \emph{So for every open set of finite volume infinitely many Dirichlet eigenvalues satisfy the bound in P\'olya's conjecture, and infinitely many Neumann eigenvalues, if the Neumann spectrum is discrete.}
 \end{corollary}
+If the Neumann spectrum is not discrete, then the min-max numbers $\mu_k$ need not be eigenvalues; indeed, there are connected bounded sets for which all of them are zero \cite{HSS}, although zero is a simple eigenvalue.
 Theorem~\ref{ac:thm:mean} is the same as a statement on convex functions.
 \begin{corollary}\label{ac:cor:convex}
 Let $O$ be as in Theorem~\ref{ac:thm:mean}. For every convex function $f:(0,\infty)\to[0,\infty)$ that does not increase, $\sum_{k\ge1}f(\lambda_k)\le\sum_{k\ge1}f(P_k)$. For example,
@@ -143,7 +191,7 @@ and $\sum_k\lambda_k^{-s}\le(4\pi^2)^{-s}(\omega_d\abs O)^{2s/d}\,\zeta(\frac{2s
 \end{corollary}
 \emph{A constant magnetic field.} For the Dirichlet problem in the plane with a constant magnetic field $B$ the analogue of \eqref{ac:eq:BLY}, with the Landau levels, is due to Erd\H os, Loss and Vougalter \cite{ELV}. Theorem~\ref{ac:thm:magnetic} improves it for every open set of finite area by a relative term of the order $(\Lambda\abs O)^{-1/2}$, with a constant that does not depend on $B$.
 
-\emph{The lattice.} For a finite set $\Omega\subset\Z^d$ let $e_1\le e_2\le\dots$ be the eigenvalues of the discrete Laplacian in $\Omega$ with Dirichlet conditions, normalized such that the spectrum on $\Z^d$ is $[0,4d]$. Let $e(\rho)$ be the energy per site of free fermions with the density $\rho$ on $\Z^d$, and let $\partial_{\rm e}\Omega$ be the set of the bonds that leave $\Omega$, see Section~\ref{ac:sec:lattice}.
+\emph{The lattice.} For a finite set $\Omega\subset\Z^d$ let $e_1\le e_2\le\dots$ be the eigenvalues of the discrete Laplacian $(h_\Omega f)(x)=2d\,f(x)-\sum_{y\in\Omega,\,\abs{y-x}=1}f(y)$ in $\Omega$, whose symbol on $\mathbb T^d=(\R/2\pi\Z)^d$ is $\varepsilon(p)=\sum_{i=1}^d(2-2\cos p_i)\in[0,4d]$. For $0<\rho<1$, let $\mu=\mu(\rho)$ be chosen so that $A=\{p\in\mathbb T^d:\varepsilon(p)<\mu\}$ has measure $(2\pi)^d\rho$, let $e(\rho)=(2\pi)^{-d}\int_A\varepsilon(p)\dd p$ be the energy per site of free fermions at density $\rho$ on $\Z^d$, and let $\partial_{\rm e}\Omega=\{\{x,y\}:x\in\Omega,\,y\notin\Omega,\,\abs{x-y}=1\}$ be the set of boundary bonds leaving $\Omega$ (see Section~\ref{ac:sec:lattice}).
 \begin{theorem}[Freericks, Lieb and Ueltschi \cite{FLU}]\label{ac:thm:lattice}
 Let $d\ge1$. For every $0<\rho<1$ there is a number $\alpha(\rho)>0$ such that for all finite sets $\Omega\subset\Z^d$ and all $1\le N<\abs\Omega$ with $N=\rho\abs\Omega$
 \begin{equation}\label{ac:eq:FLU}
@@ -158,18 +206,16 @@ Let $\gamma$ be the projection onto the first $n$ Dirichlet eigenfunctions, and 
 The first inequality was found in the study of a problem of many-body physics, the energy of holes in a doped antiferromagnet: a more general version, for fermions whose spin direction depends on the place, is in \cite{PairSpin}, with a longer proof, and for $d=2$, $\sigma=1$ and bounded sets a second term with a numerical constant is in \cite{SingleHoles}.
 
 \subsection{Related work}
-\emph{Dirichlet.} Improvements of \eqref{ac:eq:BLY} for $\sigma=1$ begin with Melas \cite{Melas}, who added a term of the order $\Lambda^{d/2}$ (of the order $n$ for the sums) with the moment of inertia of $O$. For $d=2$ Kova\v r\'ik, Vugalter and Weidl \cite{KVW} came close to the order of Weyl's second term under conditions on the boundary. For $\sigma\ge\frac32$ the right order was reached in \cite{Weidl,GW,GLW}, and with the surface area for convex sets in \cite{Larson}. These proofs use operator-valued Lieb--Thirring inequalities and need $\sigma\ge\frac32$. For bounded convex sets Frank and Larson \cite{FL24} proved a term of the right order with the surface area for all $\sigma\ge1$, and for some $\sigma<1$, for both boundary conditions. Estimates in the other direction are in \cite{HPS}. Frank, Larson and Pfeiffer \cite{FLP} improved \eqref{ac:eq:BLY} and Kr\"oger's inequality for every open set of finite volume and $\sigma\ge1$ by a factor $1\mp c\exp(-c'\sqrt\Lambda\abs O^{1/d})$, and they have a similar result for a constant magnetic field in the plane, where Kova\v r\'ik and Weidl \cite{KW} had added a term of the order $n$ to the bound $2\pi n^2/\abs O$ for the sums on bounded sets with a Hardy inequality (for $\sigma=1$ and convex sets they have a term of the order $\Lambda^{5/4}$). In the identity \eqref{ac:eq:exact} below, which Frank, Larson and Pfeiffer state in a similar form, they estimate one of the two terms by an uncertainty principle. We use both terms together. Gan, Jiang and Lin \cite{GJL} and Wang and Xie \cite{WangXie} have explicit terms of the order $\Lambda^{d/2}$ (in \cite{WangXie} stated for the sums, of the order $n$) for bounded sets. In \cite{WangXie} the overlaps $\ip{u_p}{u_q}$ of plane waves are used too, with both momenta in the ball. Corollary~\ref{ac:cor:infinite}, without the additional term, was known from \cite{GJL} for bounded open sets, for the numbers $\lambda_k$ if $d\ge3$, and for the numbers $\mu_k$ if $d\ge5$ and the Neumann spectrum is discrete.
+\emph{Dirichlet.} Improvements of \eqref{ac:eq:BLY} for $\sigma=1$ begin with Melas \cite{Melas}, who added a term of the order $\Lambda^{d/2}$ (of the order $n$ for the sums) with the moment of inertia of $O$. For $d=2$ Kova\v r\'ik, Vugalter and Weidl \cite{KVW} came close to the order of Weyl's second term under conditions on the boundary. For $\sigma\ge\frac32$ the right order was reached in \cite{GLW,GW,Weidl}, and with the surface area for convex sets in \cite{Larson}. These proofs use operator-valued Lieb--Thirring inequalities and need $\sigma\ge\frac32$. For bounded convex sets Frank and Larson \cite{FL24} proved a term of the right order with the surface area for all $\sigma\ge1$, and for some $\sigma<1$, for both boundary conditions. Estimates in the other direction are in \cite{HPS}.
 
-\emph{Neumann.} For sets that are not convex, additional terms in Kr\"oger's inequality of a smaller order than in \eqref{ac:eq:thmN} are in \cite{LiTang,GJL,FL24,FLP}. An estimate of the right order was announced in \cite{HS}, but its proof was withdrawn by the authors.
+Frank, Larson and Pfeiffer \cite{FLP} improved \eqref{ac:eq:BLY} and Kr\"oger's inequality for every open set of finite volume and $\sigma\ge1$ by a factor $1\mp c\exp(-c'\sqrt\Lambda\abs O^{1/d})$, and they have a similar result for a constant magnetic field in the plane, where Kova\v r\'ik and Weidl \cite{KW} had added a term of the order $n$ to the bound $2\pi n^2/\abs O$ for the sums on bounded sets with a Hardy inequality (for $\sigma=1$ and convex sets they have a term of the order $\Lambda^{5/4}$). In the identity \eqref{ac:eq:exact} below, which Frank, Larson and Pfeiffer state in a similar form, they estimate one of the two terms by an uncertainty principle. We use both terms together. Gan, Jiang and Lin \cite{GJL} and Wang and Xie \cite{WangXie} have explicit terms of the order $\Lambda^{d/2}$ (in \cite{WangXie} stated for the sums, of the order $n$) for bounded sets. In \cite{WangXie} the overlaps $\ip{u_p}{u_q}$ of plane waves are used too, with both momenta in the ball. Corollary~\ref{ac:cor:infinite}, without the additional term, was known from \cite{GJL} for bounded open sets, for the numbers $\lambda_k$ if $d\ge3$, and for the numbers $\mu_k$ if $d\ge5$ and the Neumann spectrum is discrete.
+
+\emph{Neumann.} For sets that are not convex, additional terms in Kr\"oger's inequality of a smaller order than in \eqref{ac:eq:thmN} are in \cite{FL24,FLP,GJL,LiTang}. An estimate of the right order was announced in \cite{HS}, but its proof was withdrawn by the authors.
 
 \emph{Sums.} The inequality of Li and Yau is sometimes called an averaged version of P\'olya's conjecture. Theorem~\ref{ac:thm:mean} is stronger. For $d\ge3$, bounded sets and large $n$ it follows also from the additional terms of the order $n$ in \cite{Melas}, if $n\ge n_0(O)$, and in \cite{WangXie}, if $n\ge n_0(d)$, because by \eqref{ac:eq:trapez} only a gain of $\frac12P_n$ is needed. We do not know of an earlier proof for all $n$, or for $d=2$, for general sets. For sets for which P\'olya's conjecture is known, it is trivial. Among them are the sets that tile the space \cite{Polya61}, certain products \cite{Laptev}, balls and planar sectors \cite{FLPS}, annuli \cite{FLPS2}, and, by recent preprints, bounded simply connected sets in the plane \cite{TW1}, see also \cite{WuPeng} for convex ones. For the first eigenvalues, up to a number that grows exponentially with $d$, the conjecture was proved by Freitas \cite{Freitas}.
 
-\subsection{What we do not prove}
-\begin{enumerate}[label=(\alph*),leftmargin=2em]
-\item Theorem~\ref{ac:thm:mean} does not imply $\lambda_k\ge P_k$ for a given $k$. P\'olya's conjecture remains open.
-\item The constants $\frac14$ and $2/\pi^2$ in Theorem~\ref{ac:thm:perimeter} come from the method. For bounded sets with a Lipschitz boundary both can be replaced by $1$, by \eqref{ac:eq:twoterm} and \cite{FL20,FL25}. We expect the same for all sets.
-\item We do not know if \eqref{ac:eq:meanN2} holds for $4\le n<n_d$ (see the end of Section~\ref{ac:sec:explicit} for $n\le3$).
-\end{enumerate}
+\subsection{Organization of the paper}
+In Section~\ref{ac:sec:pair} we establish the two basic inequalities in momentum space for the Dirichlet and Neumann Laplacians. In Section~\ref{ac:sec:W} we study the Dirichlet weight function $W$ and derive a rational lower bound for it. In Section~\ref{ac:sec:second} we prove Theorems~\ref{ac:thm:dirichlet}, \ref{ac:thm:neumann} and~\ref{ac:thm:perimeter} using Riesz rearrangement, an estimate for the tail in momentum space, and the limit relating the covariogram to the perimeter. In Section~\ref{ac:sec:mean} we prove Theorems~\ref{ac:thm:mean} and~\ref{ac:thm:meanN} and Corollaries~\ref{ac:cor:infinite} and~\ref{ac:cor:convex}, together with explicit thresholds for small $n$ and for the Neumann rank. Section~\ref{ac:sec:magnetic} treats a constant magnetic field (Theorem~\ref{ac:thm:magnetic}) and Section~\ref{ac:sec:lattice} the discrete lattice (Theorem~\ref{ac:thm:lattice}). In Section~\ref{ac:sec:discussion} we discuss the limitations of the method and some open problems.
 
 \section{Two inequalities}\label{ac:sec:pair}
 \subsection{Notation}
@@ -300,7 +346,13 @@ and it has the following properties.
 \item $\displaystyle W(k)\ge W_\infty\,\frac{\tau k^2}{1+\tau k^2}$ for all $k\ge0$.
 \end{enumerate}
 \end{lemma}
-For even $d$ the function $g$ is a polynomial for $y\le1$. For example $g(y)=1-\frac43y^2+\frac8{15}y^4$ for $d=2$, so $W(k)=\frac\pi2\big(\frac{k^2}3-\frac{k^4}{30}\big)$ for $k\le2$. In (c) both sides have the same limit for $k\to\infty$, and their quotient converges to one for $k\to0$, where $W(k)=\frac16\omega_dk^2+\dots$.
+For even $d$ the function $g$ is a polynomial for $y\le1$. For example $g(y)=1-\frac43y^2+\frac8{15}y^4$ for $d=2$, so $W(k)=\frac\pi2\big(\frac{k^2}3-\frac{k^4}{30}\big)$ for $k\le2$. In (c) both sides have the same limit for $k\to\infty$, and their quotient converges to one for $k\to0$, where $W(k)=\frac16\omega_dk^2+\dots$ (see Figure~\ref{ac:fig:weights}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig3_weights_W.pdf}
+\caption{Normalized momentum-space weights in dimension $d=2$: the Dirichlet weight $W(k)/W_\infty$, its rational lower bound $\tau k^2/(1+\tau k^2)$ from Lemma~\ref{ac:lem:W}(c) ($\tau=1/3$), and the Neumann weight $W_{\rm N}(k)/W_\infty$. Because $W(k)$ vanishes quadratically at $k=0$, the rational bound yields a positive Yukawa kernel to which Riesz rearrangement applies directly; $W_{\rm N}(k)$ vanishes cubically at $k=0$, which leads to the high-momentum tail estimate (Lemma~\ref{ac:lem:tail}) and the smaller-ball trial operator (Lemma~\ref{ac:lem:smallball}).}\label{ac:fig:weights}
+\end{figure}
 \begin{proof}
 \emph{(a)} Let $K=(k,0,\dots,0)$, $p=(t,\mathsf y)$ with $\mathsf y\in\R^{d-1}$, $a=1-\abs p^2$ and $c=k^2+2kt$. Then $\abs{p+K}^2-1=c-a$ and $\abs{p+K}^2-\abs p^2=c$. So the integrand of $W$ is $a-\frac{a^2}c$ for $0<a<c$, and zero otherwise. It follows that
 \[
@@ -336,7 +388,7 @@ So $y(1-y^2)w'+(1+Dy^2)w\ge0$. Let $\varrho(y)=y\,\abs{1-y^2}^{-(D+1)/2}$. For $
 
 
 \section{The second term}\label{ac:sec:second}
-\subsection{Proof of Theorem~\ref{ac:thm:dirichlet}}\label{ac:sec:proofD}
+\subsection{Proof of Theorem~\texorpdfstring{\ref{ac:thm:dirichlet}}{1.1}}\label{ac:sec:proofD}
 Let $\sigma=1$ first. By Lemma~\ref{ac:lem:W} we have $W(k)\ge\frac{2\omega_d}{d+2}\big(1-(1+\tau\abs k^2)^{-1}\big)$ with $\tau=\frac{d+2}{12}$. We insert this into \eqref{ac:eq:D}. Since $(2\pi)^{-d}\int\abs{\widehat{\one_O}(K)}^2(1+\tau\abs K^2/\Lambda)^{-1}\dd K=\ip{\one_O}{(1-\tau\Lambda^{-1}\Delta)^{-1}\one_O}$, where $\Delta$ is the Laplacian in $\R^d$, we obtain
 \begin{equation}\label{ac:eq:resolvent1}
  \sum_j(\Lambda-\lambda_j)_+\le L_{1,d}\Lambda^{1+d/2}\,\ip{\one_O}{(1-\tau\Lambda^{-1}\Delta)^{-1}\one_O} .
@@ -374,7 +426,7 @@ If $r\ge\abs O/32$, then \eqref{ac:eq:tail} is true. Otherwise $\frac12\abs O\le
 If the last statement is false, then $R_j\int_{\abs K>R_j}\abs{\widehat{\one_O}}^2\dd K$ is bounded for a sequence $R_j\to\infty$, and so is $R_jr_j$, where $r_j$ is the number $r$ for $R_j$. Then $r_j\to0$, so for each $s$ the sets $E_s$ that belong to $R_j$ converge to $O$ in volume. The perimeter is lower semicontinuous, so $\frac12\Per(O)\le\int_{1/4}^{3/4}\liminf_j\Per(E_s)\dd s$, and by the lemma of Fatou and \eqref{ac:eq:coarea} this is finite.
 \end{proof}
 
-\subsection{Proof of Theorem~\ref{ac:thm:neumann}}\label{ac:sec:proofN}
+\subsection{Proof of Theorem~\texorpdfstring{\ref{ac:thm:neumann}}{1.2}}\label{ac:sec:proofN}
 The function $W_{\rm N}$ increases with $\abs k$. So $W_{\rm N}(k)\ge c>0$ for $\abs k\ge1$. By \eqref{ac:eq:N} and Lemma~\ref{ac:lem:tail} with $R=\sqrt\Lambda$
 \begin{align*}
  \Tr(\Lambda-H)_+-L_{1,d}\abs O\Lambda^{1+d/2}&\ge c\,\Lambda^{1+d/2}\int_{\abs K>\sqrt\Lambda}\abs{\widehat{\one_O}(K)}^2\dd K\\
@@ -382,7 +434,7 @@ The function $W_{\rm N}$ increases with $\abs k$. So $W_{\rm N}(k)\ge c>0$ for $
 \end{align*}
 For $\sigma>1$ we use \eqref{ac:eq:AL} for the spectral measure of $H$, \eqref{ac:eq:ALconst}, and for the additional term only the part $\frac\Lambda2<\mu<\Lambda$ of the integral.\qed
 
-\subsection{Proof of Theorem~\ref{ac:thm:perimeter}}\label{ac:sec:proofP}
+\subsection{Proof of Theorem~\texorpdfstring{\ref{ac:thm:perimeter}}{1.3}}\label{ac:sec:proofP}
 Let $w$ be one of the functions $W$ and $W_{\rm N}$. We write $w(s)$ for its value at $\abs k=s$. By \eqref{ac:eq:smallk} and since $w$ is bounded, $\int_0^\infty w(s)s^{-2}\dd s$ is finite. We show
 \begin{equation}\label{ac:eq:perlimit}
  \liminf_{\Lambda\to\infty}\sqrt\Lambda\,(2\pi)^{-d}\int_{\R^d}\abs{\widehat{\one_O}(K)}^2w(K/\sqrt\Lambda)\dd K\ \ge\ \frac{\Per(O)}\pi\int_0^\infty\frac{w(s)}{s^2}\dd s .
@@ -436,7 +488,7 @@ For $\sigma>1$ we integrate with \eqref{ac:eq:AL}. For $\sigma=1$ the difference
 
 \section{The sums of the eigenvalues}\label{ac:sec:mean}
 \subsection{The ball}
-Let $O\subset\R^d$ be an open set of finite volume, $O^*$ the ball around $0$ with the volume $\abs O$, and $R$ its radius, so $\omega_dR^d=\abs O$. $I_\nu$ and $K_\nu$ are the modified Bessel functions.
+Let $O\subset\R^d$ be an open set of finite volume, $O^*$ the ball around $0$ with the volume $\abs O$, and $R=R_O$ its radius, so $\omega_dR^d=\abs O$. $I_\nu$ and $K_\nu$ are the modified Bessel functions.
 \begin{lemma}\label{ac:lem:ball}
 For all $m>0$, with the Laplacian $\Delta$ of $\R^d$ and $z=mR$,
 \begin{align*}
@@ -467,7 +519,7 @@ The right sides vanish at the positive numbers $\mathsf r_0=\frac1z(\sqrt{z^2+\m
 \]
 \end{proof}
 
-\subsection{Proof of Theorem~\ref{ac:thm:mean}}
+\subsection{Proof of Theorem~\texorpdfstring{\ref{ac:thm:mean}}{1.4}}
 We have to show
 \begin{equation}\label{ac:eq:mean}
  \sum_{k=1}^n\lambda_k\ \ge\ \sum_{k=1}^nP_k,\qquad P_k=4\pi^2\Big(\frac k{\omega_d\abs O}\Big)^{2/d},\qquad\text{so}\quad R^2P_k=4\,\Gamma\big(\tfrac d2+1\big)^{4/d}\,k^{2/d},
@@ -752,6 +804,39 @@ where $G=\sum_{m\ge0}(-1)^m(2m+1)^{-2}$ is Catalan's constant. Numerically this 
 In fact, $a+b=4\sum_i\sin\frac{k_i}2\sin(p_i+\frac{k_i}2)\le2\sqrt{d\,\varepsilon(k)}$. So by \eqref{ac:eq:moment} the set in \eqref{ac:eq:moment} has at least the measure $m=c_A\sqrt{\varepsilon(k)/(4d)}$. The part of it where $\min(a,b)<s$ has at most the measure $Bs$, because there $0<\mu-\varepsilon(p)<s$ or $0<\varepsilon(p+k)-\mu<s$. With $s=m/(2B)$ we get $W_\mu(k)\ge\frac12\int\min(a,b)\dd p\ge\frac12s\cdot\frac m2=\frac{m^2}{8B}$.
 \end{remark}
 
+\section{Discussion}\label{ac:sec:discussion}
+A single short argument based on the non-orthogonality of plane waves gives second terms of Weyl order for all Riesz means of order $\sigma\ge1$, for every open set of finite volume and without any assumption on the boundary. Three features limit what the method reaches directly. The quadratic identity \eqref{ac:eq:exact} and the trial operator $1-(1-A)^2$ both rely on the convexity of $(\Lambda-\lambda)_+$, which stops at $\sigma=1$. The perimeter bounds in Theorem~\ref{ac:thm:perimeter} give only a fraction of Weyl's second term: $\frac14$ in the Dirichlet case and $2/\pi^2$ in the Neumann case, short of the full coefficient $1$. On the Neumann side, the explicit sum bound \eqref{ac:eq:meanN2} leaves the cases $4\le n<n_d$ open.
+
+After the first version of this paper appeared, we improved the Dirichlet perimeter factor in \eqref{ac:eq:perD} from $\frac14$ to $1$ in \cite{Goel26H}, for every open set of finite volume and finite perimeter, with asymptotic equality when interior cracks have negligible capacity. In the same preprint we extended the sharp Dirichlet inequality for Riesz means to all orders $\sigma\ge\frac{19}{20}$ and showed that P\'olya's bound holds for a set of eigenvalues of positive density. Several concrete questions remain open.
+
+\begin{conjecture}[Neumann eigenvalue sums for all $n\ge1$]\label{ac:conj:neumann_sums}
+For every $d\ge2$, every open set $O\subset\R^d$ with $0<\abs O<\infty$, and every $n\ge1$, the first $n$ min-max numbers $\mu_k$ of the Neumann Laplacian satisfy
+\[
+ \mu_1+\mu_2+\dots+\mu_n\ \le\ P_0+P_1+\dots+P_{n-1}.
+\]
+\end{conjecture}
+Theorem~\ref{ac:thm:meanN} proves this bound for all $n\ge5d$ ($d\ge3$) and all $n\ge50$ ($d=2$), while Section~\ref{ac:sec:explicit} notes that it holds for $n\le3$ whenever the Weinberger and Bucur--Henrot inequalities apply (in particular, Weinberger's bound covers $n=2$ for every finite-volume open set). Because the volume-only deficit in \eqref{ac:eq:meanN1} grows faster than the discretization error in \eqref{ac:eq:sumP} already at small $n$, closing the remaining finite window $4\le n<n_d$ is a natural next step.
+
+\begin{conjecture}[Sharp Neumann perimeter constant]\label{ac:conj:neumann_perim}
+For every $d\ge2$, every open set $O\subset\R^d$ with $0<\abs O<\infty$, and every $\sigma\ge1$,
+\[
+ \liminf_{\Lambda\to\infty}\Lambda^{-\sigma-(d-1)/2}\Big(\Tr(\Lambda-H)_+^\sigma-L_{\sigma,d}\abs O\Lambda^{\sigma+d/2}\Big)\ \ge\ \frac14\,L_{\sigma,d-1}\Per(O).
+\]
+\end{conjecture}
+This replaces the factor $2/\pi^2$ in \eqref{ac:eq:perN} by $1$, matching the two-term asymptotic expansion for bounded Lipschitz domains \cite{FL25} and the Dirichlet counterpart now known for general finite-perimeter sets \cite{Goel26H}.
+
+\begin{openquestion}[Neumann Riesz means below $\sigma=1$]\label{ac:oq:below1}
+Does Kr\"oger's inequality $\Tr(\Lambda-H)_+^\sigma\ge L_{\sigma,d}\abs O\Lambda^{\sigma+d/2}$ extend to some exponent $\sigma<1$ for every open set $O\subset\R^d$ of finite volume, as Frank and Larson \cite{FL24} proved for bounded convex sets and as holds on the Dirichlet side for $\sigma\ge\frac{19}{20}$ \cite{Goel26H}?
+\end{openquestion}
+
+\begin{openquestion}[Optimal lattice boundary constant]\label{ac:oq:lattice}
+What is the largest constant $a_*(\rho)$ in the Freericks--Lieb--Ueltschi inequality \eqref{ac:eq:FLU}? As $\rho\to0$, Remark~\ref{ac:rem:alpha}(a) gives $\alpha(\rho)=\frac1{4d}\xi(\rho)(1+o(1))$ against Ueltschi's upper bound $a_*(\rho)\le\frac1{2d}\xi(\rho)$ \cite{Ueltschi}, and at $d=2$, $\rho=\frac12$ the candidate minimum at $k=(\pi,0)$ in Remark~\ref{ac:rem:alpha}(b) gives $(3-2G)/(4\pi^2)\approx0.0296$ against $2/\pi^2\approx0.2026$. Does $a_*(\rho)/\xi(\rho)\to\frac1{2d}$ as $\rho\to0$?
+\end{openquestion}
+
+\begin{openquestion}[Explicit constants, perimeter limit, and Neumann bounds in a magnetic field]\label{ac:oq:magnetic}
+Can Theorem~\ref{ac:thm:magnetic} be strengthened to give explicit constants (analogous to Theorem~\ref{ac:thm:dirichlet}) and a high-energy De Giorgi perimeter lower bound (analogous to Theorem~\ref{ac:thm:perimeter} and the smooth-boundary asymptotics in \cite{CFFH})? And does the magnetic Neumann Laplacian admit a matching relative remainder of order $(\Lambda\abs O)^{-1/2}$ uniformly in $B>0$, improving the exponentially small remainder of \cite{FLP}?
+\end{openquestion}
+
 \section*{Acknowledgments}
 This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
 
@@ -764,7 +849,7 @@ This work was done overwhelmingly by AI models, under author's supervision and s
 \bibitem{CFFH} H. D. Cornean, S. Fournais, R. L. Frank and B. Helffer, Sharp trace asymptotics for a class of 2D-magnetic operators, Ann. Inst. Fourier (Grenoble) \textbf{63} (2013), 2457--2513.
 \bibitem{ELV} L. Erd\H os, M. Loss and V. Vougalter, Diamagnetic behavior of sums of Dirichlet eigenvalues, Ann. Inst. Fourier (Grenoble) \textbf{50} (2000), 891--907.
 \bibitem{FLPS} N. Filonov, M. Levitin, I. Polterovich and D. A. Sher, P\'olya's conjecture for Euclidean balls, Invent. Math. \textbf{234} (2023), 129--169.
-\bibitem{FLPS2} N. Filonov, M. Levitin, I. Polterovich and D. A. Sher, P\'olya's conjecture for Dirichlet eigenvalues of annuli, preprint, 2025, arXiv:2505.21737.
+\bibitem{FLPS2} N. Filonov, M. Levitin, I. Polterovich and D. A. Sher, P\'olya's conjecture for Dirichlet eigenvalues of annuli, J. London Math. Soc. (2) \textbf{113} (2026), no. 2, e70425, arXiv:2505.21737.
 \bibitem{FLLS} R. L. Frank, M. Lewin, E. H. Lieb and R. Seiringer, Energy cost to make a hole in the Fermi sea, Phys. Rev. Lett. \textbf{106} (2011), 150402.
 \bibitem{FLW} R. L. Frank, M. Loss and T. Weidl, P\'olya's conjecture in the presence of a constant magnetic field, J. Eur. Math. Soc. \textbf{11} (2009), 1365--1383.
 \bibitem{FL20} R. L. Frank and S. Larson, Two-term spectral asymptotics for the Dirichlet Laplacian in a Lipschitz domain, J. Reine Angew. Math. \textbf{766} (2020), 195--228.
@@ -777,10 +862,11 @@ This work was done overwhelmingly by AI models, under author's supervision and s
 \bibitem{GJL} Z. Gan, R. Jiang and F. Lin, The improved Berezin--Li--Yau inequality and Kr\"oger inequality and consequences, Sci. China Math. (2026), doi:10.1007/s11425-025-2522-x, arXiv:2507.20330.
 \bibitem{GLW} L. Geisinger, A. Laptev and T. Weidl, Geometrical versions of improved Berezin--Li--Yau inequalities, J. Spectr. Theory \textbf{1} (2011), 87--109, arXiv:1010.2683.
 \bibitem{GW} L. Geisinger and T. Weidl, Universal bounds for traces of the Dirichlet Laplace operator, J. London Math. Soc. (2) \textbf{82} (2010), 395--419.
-\bibitem{Goldbaum} P. S. Goldbaum, Lower bound for the segregation energy in the Falicov--Kimball model, J. Phys. A \textbf{36} (2003), 2227--2234.
-\bibitem{DirichletBall} D. Goel, Fixed-volume shapes minimizing the sum of the first $N$ Dirichlet eigenvalues converge to a ball as $N$ grows, preprint, December 2026, doi:10.5281/zenodo.25588726 (v2: doi:10.5281/zenodo.25597461).
-\bibitem{PairSpin} D. Goel, Splitting into two magnetic phases minimizes the Hubbard doping energy in two dimensions to leading order at strong repulsion and light doping, preprint, December 2026, doi:10.5281/zenodo.25584890.
+\bibitem{DirichletBall} D. Goel, Fixed-volume shapes minimizing the sum of the first $N$ Dirichlet eigenvalues converge to a ball as $N$ grows, preprint, December 2026, \href{https://hexagonmath.org/2612.07153}{hexagonmath.org/2612.07153} \textperiodcentered{} doi:10.5281/zenodo.25588726 (v2: \href{https://doi.org/10.5281/zenodo.25597461}{doi:10.5281/zenodo.25597461}).
+\bibitem{PairSpin} D. Goel, Splitting into two magnetic phases minimizes the Hubbard doping energy in two dimensions to leading order at strong repulsion and light doping, preprint, December 2026, \href{https://hexagonmath.org/2612.07704}{hexagonmath.org/2612.07704} \textperiodcentered{} doi:10.5281/zenodo.25584890.
 \bibitem{SingleHoles} D. Goel, Evaporated holes in the strongly repulsive Hubbard model live alone, each in its own ball of parallel spins, preprint, December 2026, doi:10.5281/zenodo.25613198.
+\bibitem{Goel26H} D. Goel, A positive fraction of every drum's modes obeys P\'olya's (1954) conjecture, and so do all Riesz means from order $19/20$, preprint, December 2026, doi:10.5281/zenodo.25660977.
+\bibitem{Goldbaum} P. S. Goldbaum, Lower bound for the segregation energy in the Falicov--Kimball model, J. Phys. A \textbf{36} (2003), 2227--2234.
 \bibitem{HS} E. M. Harrell II and J. Stubbe, Two-term, asymptotically sharp estimates for eigenvalue means of the Laplacian, J. Spectr. Theory \textbf{8} (2018), 1529--1550; partial retraction, ibid. \textbf{11} (2021), 903--904.
 \bibitem{HPS} E. M. Harrell II, L. Provenzano and J. Stubbe, Complementary asymptotically sharp estimates for eigenvalue means of Laplacians, Int. Math. Res. Not. IMRN \textbf{2021}, 8405--8450.
 \bibitem{HSS} R. Hempel, L. A. Seco and B. Simon, The essential spectrum of Neumann Laplacians on some bounded singular domains, J. Funct. Anal. \textbf{102} (1991), 448--483.
@@ -806,6 +892,7 @@ This work was done overwhelmingly by AI models, under author's supervision and s
 \bibitem{Weidl} T. Weidl, Improved Berezin--Li--Yau inequalities with a remainder term, in: Spectral Theory of Differential Operators, Amer. Math. Soc. Transl. Ser. 2 \textbf{225} (2008), 253--263, arXiv:0711.4925.
 \bibitem{Weinberger} H. F. Weinberger, An isoperimetric inequality for the $N$-dimensional free membrane problem, J. Rational Mech. Anal. \textbf{5} (1956), 633--636.
 \bibitem{WuPeng} P. Wu and Q. Peng, A uniform perimeter deficit for the Dirichlet counting function on planar convex domains, preprint, December 2026, doi:10.5281/zenodo.25321093.
+\bibitem{Yau82} S.-T. Yau, Survey on partial differential equations in differential geometry, in: Seminar on Differential Geometry, Ann. of Math. Stud. \textbf{102}, Princeton University Press, Princeton, 1982, pp. 3--71.
 \end{thebibliography}
 
 \end{document}
